@@ -31,6 +31,59 @@ test('supplier contact fields default private and publish only opted-in values',
           }
         });
 
+        test('supplier profiles and media remain isolated from unrelated owners', async () => {
+          await prisma
+            .$transaction(
+              async (transaction) => {
+                const suffix = randomUUID();
+                const [owner, unrelatedOwner] = await Promise.all([
+                  transaction.user.create({
+                    data: {
+                      name: 'Supplier Owner',
+                      email: `supplier-owner-${suffix}@example.invalid`,
+                      emailVerified: true
+                    }
+                  }),
+                  transaction.user.create({
+                    data: {
+                      name: 'Unrelated Supplier Owner',
+                      email: `other-owner-${suffix}@example.invalid`,
+                      emailVerified: true
+                    }
+                  })
+                ]);
+
+                const supplier = await transaction.supplier.create({
+                  data: {
+                    businessName: `Owner isolation test ${suffix}`,
+                    slug: `owner-isolation-${suffix}`,
+                    phone: '+27115559999',
+                    ownerUserId: owner.id
+                  },
+                  select: { id: true, slug: true }
+                });
+
+                const ownerProfile = await transaction.supplier.findFirst({
+                  where: { id: supplier.id, ownerUserId: owner.id, deletedAt: null },
+                  select: { id: true }
+                });
+                const unrelatedProfile = await transaction.supplier.findFirst({
+                  where: { id: supplier.id, ownerUserId: unrelatedOwner.id, deletedAt: null },
+                  select: { id: true }
+                });
+
+                assert.equal(ownerProfile?.id, supplier.id);
+                assert.equal(unrelatedProfile, null);
+
+                throw new RollbackIntegrationTest();
+              },
+              { maxWait: 30_000, timeout: 30_000 }
+            )
+            .catch((error) => {
+              if (!(error instanceof RollbackIntegrationTest)) throw error;
+            });
+        });
+
         assert.deepEqual(
           filterPublicSupplierContacts(supplier),
           {

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { randomUUID } from 'node:crypto';
-import { Check, ChevronDown } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { recordFunnelEvent } from '@/server/funnel-events';
 import { Features } from '@/components/landing/features';
 import { HomepageAuthActions } from '@/components/landing/homepage-auth-actions';
@@ -226,6 +226,24 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
                 className='inline-flex h-[60px] items-center justify-center rounded-2xl border border-[#e2e8f0] bg-white px-7 text-base font-semibold text-[#090f24] transition-colors hover:bg-[#f8fafc]'
               >
                 List My Business
+              </Link>
+            </div>
+            <div className='mt-5 flex max-w-[640px] flex-col gap-4 rounded-2xl border border-[#dce9e7] bg-[#f5faf9] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'>
+              <div>
+                <p className='text-sm font-semibold text-[#090f24]'>
+                  Looking for a service?
+                </p>
+                <p className='mt-1 text-sm leading-6 text-[#62748e]'>
+                  Create a client account to manage your details and view your
+                  service enquiries.
+                </p>
+              </div>
+              <Link
+                href='/signup'
+                className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#dce9e7] bg-white px-4 text-sm font-semibold text-[#135858] transition-colors hover:bg-[#edf7f5]'
+              >
+                Register as a client
+                <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
             </div>
             <ul className='mt-8 grid max-w-[560px] grid-cols-2 gap-x-6 gap-y-3 text-sm text-[#62748e] sm:text-base'>

@@ -12,6 +12,7 @@
     "db:pilot-readiness": "tsx prisma/pilot-readiness.ts",
     "db:pilot-supply-test": "tsx prisma/pilot-supply-test.ts",
     "db:cleanup-test-suppliers": "tsx prisma/cleanup-test-suppliers.ts",
+    "db:reconcile-media": "tsx prisma/reconcile-media.ts",
     "test": "tsx --test src/features/enquiries/dispatch.test.ts src/features/enquiries/status.test.ts src/features/enquiries/phone-normalization.test.ts src/features/suppliers/status.test.ts src/features/suppliers/public-contact.test.ts src/features/media/media-access.test.ts src/features/media/image-processing.test.ts",
     "test:integration": "tsx --test tests/integration/*.test.ts",
     "test:e2e": "playwright test",

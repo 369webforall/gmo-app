@@ -1,4 +1,8 @@
-import { defineConfig } from 'prisma/config';
+import { config } from 'dotenv';
+import { defineConfig, env } from 'prisma/config';
+
+config({ path: '.env.local' });
+config();
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -7,6 +11,6 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts'
   },
   datasource: {
-    url: process.env.DATABASE_URL
+    url: env('DATABASE_URL')
   }
 });

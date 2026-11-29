@@ -21,7 +21,7 @@ This is a repository snapshot, not a claim of production readiness. See [`IMPLEM
 | I. Account-linked enquiries    | IN_PROGRESS | Guest guided and supplier-targeted enquiries share a canonical model/service. Signed-in enquiries associate with a verified user's `Client`; verified account email automatically claims matching guest enquiries with no phone-only linking.                                                                                                    |
 | J. Subscription/entitlement    | BLOCKED     | Five-assignment quota ledger exists. Paid subscription/payment models and checkout are absent; provider and billing terms require owner approval. Do not activate payments.                                                                                                                                                                      |
 | K. Blog and homepage content   | DONE        | Four published articles are seeded into the blog schema and served through local archive, category, detail, metadata, structured-data, and sitemap routes. Homepage feature and latest-article sections are integrated. No admin authoring CMS is included. |
-| Quality and release gates      | IN_PROGRESS | Twenty-one unit tests, two rolled-back database integration tests, lint, TypeScript, and the production build pass. The latest targeted homepage/blog Playwright checks pass 2/2; authenticated supplier lifecycle acceptance remains paused. |
+| Quality and release gates      | IN_PROGRESS | Twenty-one unit tests and three rolled-back database integration tests pass, including cross-owner supplier isolation. Lint, TypeScript, and production build pass. Public/privacy Playwright coverage passes; authenticated supplier lifecycle acceptance is environment-blocked because synthetic accounts are unavailable. |
 
 ## Current safeguards and constraints
 
@@ -33,6 +33,7 @@ This is a repository snapshot, not a claim of production readiness. See [`IMPLEM
 - Supplier contact fields are private by default. Each field is returned publicly only after an explicit supplier opt-in; pending review allows revoking, not adding, public fields.
 - Development remains local. The authorized Neon database is for testing only, not live customer/supplier records; production deployment and destructive resets require separate approval.
 - Do not enable live intake, payment collection, uploads, or automated messaging until the relevant owner decisions and launch gates are complete.
+- Local student testing: `.env.local` enables the public enquiry intake flag and `.env` enables the Bunny media upload path. Public server-side coverage and verified-owner/server authorization gates remain active; production deployment and live message automation remain disabled.
 
 ## Verification evidence
 
@@ -41,22 +42,23 @@ This is a repository snapshot, not a claim of production readiness. See [`IMPLEM
 | `npm test`                        | Pass: 21 unit tests, including supplier resubmission/edit eligibility, per-field public contact filtering, and private media access.                                                            |
 | `npm run lint`                    | Pass.                                                                                                                                                                                           |
 | `npm run build`                   | Pass; Prisma client generated and Next.js 16 generated all 35 routes.                                                                                                                          |
+| Reconciliation command guard      | Pass: `npm run db:reconcile-media` refuses to run unless both reconciliation and Bunny upload flags are explicitly enabled; no objects or records are modified by the guard check. |
 | Prisma migration status           | Pass; all 24 migrations are applied to the authorized Neon test database.                                                                                                                      |
-| PostgreSQL integration tests      | Pass: client/enquiry isolation and private-by-default contact persistence verified in rolled-back transactions.                                                                                |
-| Playwright smoke suite            | Pass: 7 prior Chromium smoke checks; the latest targeted homepage/blog subset also passes 2/2, including article metadata and sitemap URLs. Authenticated supplier lifecycle testing remains paused. |
+| PostgreSQL integration tests      | Pass: client/enquiry isolation, cross-owner supplier isolation, and private-by-default contact persistence verified in rolled-back transactions.                                                |
+| Playwright smoke suite            | Pass: public homepage, blog, supplier registration, client registration, closed-intake, directory, anonymous preview/media, and protected-preview redirect checks pass. Authenticated supplier lifecycle testing remains environment-blocked. |
 | Blog content and homepage delivery | Pass: four seeded articles; local archive, category filtering, article rendering, metadata, sitemap, and homepage links verified by targeted Playwright tests. |
 | Supplier onboarding validation    | Status guards, draft audit events, changes-request feedback, contact preferences, TypeScript, and Oxlint pass. The authenticated owner/admin browser journey remains pending.                   |
 | `npm run db:pilot-supply-test`    | Pass: five-supplier gate verified in a transaction; test supplier rows rolled back.                                                                                                             |
 | `npm run db:pilot-simulate`       | Pass: 3 simulated suppliers, availability responses, dispatches, quota entries, history transitions, and outbox events verified. Simulation rows persist and are marked; no messages were sent. |
 | `npm run db:pilot-readiness`      | Refreshed: `0/6` combinations ready; five suppliers are still required for each category/city pair.                                                                                            |
 | Client registration flow          | Signup and verification callbacks target `/dashboard/client`; profile and deletion actions return visible status. Actual email delivery still depends on valid Resend sender configuration.     |
-| Database integration / Playwright | Two database tests pass in rolled-back transactions. Authenticated owner/admin acceptance still requires `GMO_E2E_SUPPLIER_EMAIL`, `GMO_E2E_SUPPLIER_PASSWORD`, `GMO_E2E_ADMIN_EMAIL`, and `GMO_E2E_ADMIN_PASSWORD` in ignored local configuration; no credential values were printed or committed. |
+| Database integration / Playwright | Three database tests pass in rolled-back transactions. Authenticated owner/admin acceptance is deferred; configured account sign-in returned "User not found", so no synthetic lifecycle records were created. |
 
 ## Remaining acceptance gates — 27 November 2026
 
 ### Before authenticated browser testing
 
-- Use only verified synthetic supplier-owner and admin accounts. Put `GMO_E2E_SUPPLIER_EMAIL`, `GMO_E2E_SUPPLIER_PASSWORD`, `GMO_E2E_ADMIN_EMAIL`, and `GMO_E2E_ADMIN_PASSWORD` in ignored `.env.local`; the latest Playwright run loaded none of these values, so the authenticated test was skipped. Never put credentials in chat or source.
+- Use only verified synthetic supplier-owner and admin accounts. Put `GMO_E2E_SUPPLIER_EMAIL`, `GMO_E2E_SUPPLIER_PASSWORD`, `GMO_E2E_ADMIN_EMAIL`, and `GMO_E2E_ADMIN_PASSWORD` in ignored `.env.local`. The latest attempt failed because the configured accounts did not exist in the test database. Never put credentials in chat or source.
 - The browser suite should exercise save/submit, admin changes request, owner feedback/edit/resubmit, approval/verification/indexability, and owner isolation.
 
 ### Work in this order

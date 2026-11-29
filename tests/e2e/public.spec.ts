@@ -29,6 +29,11 @@ test('homepage renders the primary enquiry journey', async ({ page }) => {
   await expect(
     page.getByRole('link', { name: 'List My Business' }).first()
   ).toHaveAttribute('href', '/supplier/join');
+  const clientRegistrationLink = page.getByRole('link', {
+    name: 'Register as a client'
+  });
+  await expect(clientRegistrationLink).toBeVisible();
+  await expect(clientRegistrationLink).toHaveAttribute('href', '/signup');
 });
 
 test('blog archive and imported article render locally', async ({ page }) => {
@@ -144,6 +149,11 @@ test('protected supplier preview redirects anonymous users', async ({
   page
 }) => {
   await page.goto('/dashboard/supplier/preview');
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test('protected admin preview redirects anonymous users', async ({ page }) => {
+  await page.goto('/admin/suppliers/00000000-0000-4000-8000-000000000000/preview');
   await expect(page).toHaveURL(/\/login/);
 });
 
