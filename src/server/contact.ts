@@ -1,7 +1,7 @@
 'use server';
 
-import { Resend } from 'resend';
 import { z } from 'zod';
+import { sendMailjetEmail } from '@/lib/mailjet';
 import { consumePublicSubmissionSlot } from '@/server/enquiry-rate-limit';
 
 export type ContactFormState = {
@@ -61,52 +61,28 @@ export async function submitContactMessage(
     };
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const senderName = process.env.EMAIL_SENDER_NAME;
-  const senderAddress = process.env.EMAIL_SENDER_ADDRESS;
-  if (!apiKey || !senderName || !senderAddress) {
-    console.error('Contact form email is not configured.');
-    return {
-      status: 'error',
-      message:
-        'The contact form is temporarily unavailable. Please email info@growmeonline.co.za.'
-    };
-  }
-
-  const resend = new Resend(apiKey);
-  const { data, error } = await resend.emails.send({
-    from: `${senderName} <${senderAddress}>`,
-    to: process.env.CONTACT_EMAIL ?? 'info@growmeonline.co.za',
-    replyTo: parsed.data.email,
-    subject: `[GrowMeOnline] ${parsed.data.subject}`,
-    text: [
-      `Name: ${parsed.data.fullName}`,
-      `Email: ${parsed.data.email}`,
-      `Phone: ${parsed.data.phone || 'Not provided'}`,
-      `Subject: ${parsed.data.subject}`,
-      '',
-      parsed.data.message
-    ].join('\n')
-  });
-
-  if (error) {
-    console.error('Resend rejected a contact form email', {
-      name: error.name,
-      statusCode: error.statusCode
+  try {
+    await sendMailjetEmail({
+      to: process.env.CONTACT_EMAIL ?? 'info@growmeonline.co.za',
+      replyTo: parsed.data.email,
+      subject: `[GrowMeOnline] ${parsed.data.subject}`,
+      text: [
+        `Name: ${parsed.data.fullName}`,
+        `Email: ${parsed.data.email}`,
+        `Phone: ${parsed.data.phone || 'Not provided'}`,
+        `Subject: ${parsed.data.subject}`,
+        '',
+        parsed.data.message
+      ].join('\n')
+    });
+  } catch (error) {
+    console.error('Contact form email could not be sent.', {
+      message: error instanceof Error ? error.message : 'Unknown Mailjet error.'
     });
     return {
       status: 'error',
       message:
         'We could not send your message right now. Please try again or email info@growmeonline.co.za.'
-    };
-  }
-
-  if (!data?.id) {
-    console.error('Resend accepted no email ID for a contact form message.');
-    return {
-      status: 'error',
-      message:
-        'We could not confirm delivery of your message. Please email info@growmeonline.co.za.'
     };
   }
 

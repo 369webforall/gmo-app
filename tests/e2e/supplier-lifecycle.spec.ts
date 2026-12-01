@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { config } from 'dotenv';
 import { expect, test, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 config({ path: '.env.local' });
 config();
@@ -14,8 +15,21 @@ const adminPassword = process.env.GMO_E2E_ADMIN_PASSWORD;
 const hasTestCredentials = Boolean(
   supplierEmail && supplierPassword && adminEmail && adminPassword
 );
+const hasAdminTestCredentials = Boolean(adminEmail && adminPassword);
 
-test('supplier owner and admin complete review, resubmission, and privacy flow', async ({
+test('configured admin can access the admin dashboard', async ({ page }) => {
+  test.skip(
+    !hasAdminTestCredentials,
+    'Configure synthetic admin credentials in local environment variables.'
+  );
+
+  await signIn(page, adminEmail!, adminPassword!, true);
+  await expect(
+    page.getByRole('heading', { name: 'Pilot operations' })
+  ).toBeVisible({ timeout: 15_000 });
+});
+
+test('supplier owner and admin complete profile and media acceptance', async ({
   browser
 }) => {
   test.skip(
@@ -25,16 +39,22 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
 
   const ownerContext = await browser.newContext();
   const adminContext = await browser.newContext();
+  const anonymousContext = await browser.newContext();
   const ownerPage = await ownerContext.newPage();
   const adminPage = await adminContext.newPage();
   const suffix = randomUUID().slice(0, 8);
-  const businessName = `Synthetic lifecycle ${suffix}`;
+  const businessName = 'Synthetic supplier acceptance fixture';
   const phone = '+27115550222';
   const email = `lifecycle-${suffix}@example.test`;
   const website = `https://lifecycle-${suffix}.example.test`;
+  const ownerRemovalAlt = `Owner removal fixture ${suffix}`;
+  const publicMediaAlt = `Approved public image ${suffix}`;
   let detailHref: string | null = null;
   let adminSignedIn = false;
   let supplierSlug: string | null = null;
+  let unrelatedMediaFixture:
+    | Awaited<ReturnType<typeof createUnrelatedMediaFixture>>
+    | null = null;
 
   try {
     await signIn(ownerPage, supplierEmail!, supplierPassword!, false);
@@ -56,22 +76,9 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
         .toUpperCase()
         .replaceAll(' ', '_');
 
-      if (currentStatus === 'APPROVED' || currentStatus === 'PENDING_APPROVAL') {
-        detailHref = await openAdminSupplier(
-          adminPage,
-          currentBusinessName
-        );
-        await saveAdminReview(
-          adminPage,
-          currentStatus === 'APPROVED' ? 'SUSPENDED' : 'CHANGES_REQUESTED',
-          currentStatus === 'APPROVED'
-            ? 'Reset synthetic acceptance profile before the test.'
-            : 'Please update this synthetic profile before resubmission.',
-          false,
-          false
-        );
-        await ownerPage.reload();
-      }
+      detailHref = await openAdminSupplier(adminPage, currentBusinessName);
+      await prepareSupplierForAcceptance(adminPage, currentStatus);
+      await ownerPage.reload();
     }
 
     const categories = ownerPage.locator('input[name="categoryIds"]');
@@ -95,7 +102,7 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
     await ownerPage.locator('input[name="businessName"]').fill(businessName);
     await ownerPage
       .locator('input[name="slug"]')
-      .fill(`e2e-supplier-${suffix}`);
+      .fill('e2e-supplier-lifecycle');
     await ownerPage.locator('input[name="contactName"]').fill('Test Contact');
     await ownerPage.locator('input[name="phone"]').fill(phone);
     await ownerPage.locator('input[name="email"]').fill(email);
@@ -106,6 +113,101 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
     await ownerPage.getByRole('button', { name: 'Save draft' }).click();
     await expect(ownerPage.getByText('Draft saved.')).toBeVisible();
     supplierSlug = await ownerPage.locator('input[name="slug"]').inputValue();
+    if (!detailHref) {
+      detailHref = await openAdminSupplier(adminPage, businessName);
+    }
+
+    unrelatedMediaFixture = await createUnrelatedMediaFixture(suffix);
+    const unrelatedDeleteStatus = await ownerPage.evaluate(
+      async (mediaAssetId) => {
+        const response = await fetch(`/api/supplier/media/${mediaAssetId}`, {
+          method: 'DELETE'
+        });
+        return response.status;
+      },
+      unrelatedMediaFixture.mediaAssetId
+    );
+    expect(unrelatedDeleteStatus).toBe(404);
+    const unrelatedAsset = await unrelatedMediaFixture.prisma.mediaAsset.findUnique({
+      where: { id: unrelatedMediaFixture.mediaAssetId },
+      select: { status: true }
+    });
+    expect(unrelatedAsset?.status).toBe('PENDING');
+
+    await ownerPage.goto(`/b/${supplierSlug}`);
+    await expect(
+      ownerPage.getByRole('heading', { name: businessName })
+    ).toHaveCount(0);
+    await expect(ownerPage.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow'
+    );
+
+    await ownerPage.goto('/dashboard/supplier');
+    const ownerRemovalMediaId = await uploadSupplierImage(
+      ownerPage,
+      'GALLERY',
+      ownerRemovalAlt
+    );
+    const ownerMediaResponse = await ownerPage.request.get(
+      new URL(`/api/media/${ownerRemovalMediaId}`, ownerPage.url()).toString()
+    );
+    expect(ownerMediaResponse.status()).toBe(200);
+    expect(ownerMediaResponse.headers()['cache-control']).toBe(
+      'private, no-store'
+    );
+    const anonymousPendingResponse = await anonymousContext.request.get(
+      new URL(
+        `/api/media/${ownerRemovalMediaId}`,
+        ownerPage.url()
+      ).toString()
+    );
+    expect(anonymousPendingResponse.status()).toBe(404);
+
+    await ownerPage.goto('/dashboard/supplier/preview');
+    await expect(
+      ownerPage.getByText('PRIVATE PREVIEW — NOT INDEXABLE')
+    ).toBeVisible();
+    await expect(ownerPage.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow'
+    );
+    await expect(
+      ownerPage.getByRole('img', { name: ownerRemovalAlt })
+    ).toBeVisible();
+
+    await adminPage.goto(`${detailHref}/preview`);
+    await expect(
+      adminPage.getByText('PRIVATE ADMIN PREVIEW — NOT INDEXABLE')
+    ).toBeVisible();
+    await expect(adminPage.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow'
+    );
+    await expect(
+      adminPage.getByRole('img', { name: ownerRemovalAlt })
+    ).toBeVisible();
+    const adminMediaResponse = await adminPage.request.get(
+      new URL(`/api/media/${ownerRemovalMediaId}`, adminPage.url()).toString()
+    );
+    expect(adminMediaResponse.status()).toBe(200);
+    expect(adminMediaResponse.headers()['cache-control']).toBe(
+      'private, no-store'
+    );
+
+    await ownerPage.goto('/dashboard/supplier');
+    await removeOwnerMedia(ownerPage, ownerRemovalAlt);
+    const removedOwnerMediaResponse = await ownerPage.request.get(
+      new URL(`/api/media/${ownerRemovalMediaId}`, ownerPage.url()).toString()
+    );
+    expect(removedOwnerMediaResponse.status()).toBe(404);
+
+    await ownerPage.goto('/dashboard/supplier');
+    const publicMediaId = await uploadSupplierImage(
+      ownerPage,
+      'COVER',
+      publicMediaAlt
+    );
 
     const preferencesForm = ownerPage
       .locator('form')
@@ -184,6 +286,21 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
 
     await ownerPage.goto(`/b/${supplierSlug}`);
     await expect(ownerPage.getByRole('heading', { name: businessName })).toBeVisible();
+    await expect(ownerPage.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`/b/${supplierSlug}$`)
+    );
+    await expect(ownerPage.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'index, follow'
+    );
+    await expect(
+      ownerPage.getByRole('img', { name: publicMediaAlt })
+    ).toHaveCount(0);
+    const pendingPublicMediaResponse = await anonymousContext.request.get(
+      new URL(`/api/media/${publicMediaId}`, ownerPage.url()).toString()
+    );
+    expect(pendingPublicMediaResponse.status()).toBe(404);
     let profileHtml = await ownerPage.content();
     for (const privateValue of ['Test Contact', phone, email, website]) {
       expect(profileHtml).not.toContain(privateValue);
@@ -225,7 +342,54 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
     profileHtml = await ownerPage.content();
     expect(profileHtml).not.toContain('Test Contact');
     expect(profileHtml).not.toContain(email);
+
+    await adminPage.goto(detailHref);
+    await reviewSupplierMedia(adminPage, publicMediaId, 'approve');
+    await ownerPage.goto(`/b/${supplierSlug}`);
+    await expect(
+      ownerPage.getByRole('img', { name: publicMediaAlt })
+    ).toBeVisible();
+    const approvedPublicMediaResponse = await anonymousContext.request.get(
+      new URL(`/api/media/${publicMediaId}`, ownerPage.url()).toString()
+    );
+    expect(approvedPublicMediaResponse.status()).toBe(200);
+    expect(approvedPublicMediaResponse.headers()['cache-control']).toContain(
+      'public'
+    );
+    await expect(
+      ownerPage.locator('meta[property="og:image"]')
+    ).toHaveAttribute('content', new RegExp(`/api/media/${publicMediaId}$`));
+
+    await adminPage.goto(detailHref);
+    await reviewSupplierMedia(adminPage, publicMediaId, 'remove');
+    const removedPublicMediaResponse = await anonymousContext.request.get(
+      new URL(`/api/media/${publicMediaId}`, ownerPage.url()).toString()
+    );
+    expect(removedPublicMediaResponse.status()).toBe(404);
+    await ownerPage.goto(`/b/${supplierSlug}`);
+    await expect(
+      ownerPage.getByRole('img', { name: publicMediaAlt })
+    ).toHaveCount(0);
+
+    await adminPage.goto('/admin/audit');
+    const supplierAuditRows = adminPage
+      .getByRole('row')
+      .filter({ has: adminPage.locator(`a[href="${detailHref}"]`) });
+    const mediaAuditRows = supplierAuditRows.filter({
+      hasText: 'Supplier media reviewed'
+    });
+    await expect(mediaAuditRows).toHaveCount(2);
+    await expect(mediaAuditRows.filter({ hasText: 'cover: pending' })).toHaveCount(
+      1
+    );
+    await expect(mediaAuditRows.filter({ hasText: 'cover: ready' })).toHaveCount(
+      1
+    );
   } finally {
+    if (unrelatedMediaFixture) {
+      await deleteUnrelatedMediaFixture(unrelatedMediaFixture);
+    }
+
     if (supplierSlug) {
       await ownerPage.goto('/dashboard/supplier');
       const preferencesForm = ownerPage
@@ -248,6 +412,7 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
     }
 
     if (adminSignedIn && detailHref) {
+      await cleanupSupplierMedia(adminPage, detailHref);
       await adminPage.goto(detailHref);
       const status = await adminPage.locator('#supplier-status').inputValue();
       if (status === 'APPROVED') {
@@ -260,9 +425,41 @@ test('supplier owner and admin complete review, resubmission, and privacy flow',
         );
       }
     }
-    await Promise.all([ownerContext.close(), adminContext.close()]);
+    await Promise.all([
+      ownerContext.close(),
+      adminContext.close(),
+      anonymousContext.close()
+    ]);
   }
 });
+
+async function prepareSupplierForAcceptance(page: Page, status: string) {
+  const review = async (nextStatus: string, reason: string) => {
+    await saveAdminReview(page, nextStatus, reason, false, false);
+    await page.reload();
+  };
+
+  if (status === 'APPROVED') {
+    await review(
+      'SUSPENDED',
+      'Reset synthetic acceptance profile before the test.'
+    );
+    status = 'SUSPENDED';
+  }
+  if (status === 'SUSPENDED') {
+    await review(
+      'PENDING_APPROVAL',
+      'Return synthetic acceptance profile to review.'
+    );
+    status = 'PENDING_APPROVAL';
+  }
+  if (status === 'PENDING_APPROVAL') {
+    await review(
+      'CHANGES_REQUESTED',
+      'Prepare synthetic acceptance profile for editing.'
+    );
+  }
+}
 
 async function signIn(
   page: Page,
@@ -275,7 +472,7 @@ async function signIn(
   await page.getByRole('textbox', { name: 'Password' }).fill(password);
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   const expectedUrl = isAdmin ? /\/admin/ : /\/dashboard\/client/;
-  const loginError = page.getByRole('alert');
+  const loginError = page.locator('[data-slot="alert"]');
   const outcome = await Promise.race([
     page.waitForURL(expectedUrl, { timeout: 10_000 }).then(() => 'signed-in'),
     loginError
@@ -290,7 +487,14 @@ async function signIn(
     if (message.includes('invalid') || message.includes('password')) {
       throw new Error('The configured synthetic account credentials were rejected.');
     }
-    throw new Error('Sign-in showed an application error for the synthetic account.');
+    const safeMessage = message
+      .replaceAll(email.toLowerCase(), '[redacted email]')
+      .replaceAll(password.toLowerCase(), '[redacted password]')
+      .replace(/\s+/g, ' ')
+      .slice(0, 240);
+    throw new Error(
+      `Sign-in showed an application error for the synthetic account: ${safeMessage}`
+    );
   }
 }
 
@@ -320,4 +524,161 @@ async function saveAdminReview(
   await page.locator('#supplier-review-reason').fill(reason);
   await page.getByRole('button', { name: 'Save review' }).click();
   await expect(page.getByText('Supplier review saved.')).toBeVisible();
+}
+
+async function uploadSupplierImage(
+  page: Page,
+  purpose: 'LOGO' | 'COVER' | 'GALLERY',
+  altText: string
+) {
+  await page.getByLabel('Image type').selectOption(purpose);
+  await page.getByLabel('Image description (alt text)').fill(altText);
+  const image = await sharp({
+    create: {
+      width: 128,
+      height: 96,
+      channels: 3,
+      background: { r: 50, g: 120, b: 200 }
+    }
+  })
+    .png()
+    .toBuffer();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'synthetic-supplier-image.png',
+    mimeType: 'image/png',
+    buffer: image
+  });
+  await page.getByRole('button', { name: 'Upload for review' }).click();
+  await expect(
+    page.getByText('Image uploaded privately and is waiting for admin review.')
+  ).toBeVisible({ timeout: 30_000 });
+
+  const imageElement = page.getByRole('img', { name: altText }).first();
+  await expect(imageElement).toBeVisible();
+  const src = await imageElement.getAttribute('src');
+  const mediaId = src?.match(/\/api\/media\/([0-9a-f-]{36})/i)?.[1];
+  if (!mediaId) throw new Error('Uploaded supplier image ID is missing.');
+  return mediaId;
+}
+
+async function removeOwnerMedia(page: Page, altText: string) {
+  const card = page
+    .locator('li')
+    .filter({ has: page.getByRole('img', { name: altText }) });
+  await card.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(card).toContainText('removed');
+}
+
+async function reviewSupplierMedia(
+  page: Page,
+  mediaAssetId: string,
+  decision: 'approve' | 'remove'
+) {
+  const card = page
+    .locator('li')
+    .filter({
+      has: page.locator(
+        `input[name="mediaAssetId"][value="${mediaAssetId}"]`
+      )
+    });
+  const buttonName =
+    decision === 'approve' ? 'Approve' : 'Remove from public profile';
+  await card.getByRole('button', { name: buttonName, exact: true }).click();
+  await expect(card).toContainText(
+    decision === 'approve'
+      ? 'Image approved for public display.'
+      : 'Image removed and storage cleanup completed.'
+  );
+}
+
+async function cleanupSupplierMedia(page: Page, detailHref: string) {
+  await page.goto(detailHref);
+  const mediaSection = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Supplier media' }) });
+  const mediaAssetIds = await mediaSection
+    .locator('input[name="mediaAssetId"]')
+    .evaluateAll((inputs) =>
+      inputs.map((input) => (input as HTMLInputElement).value)
+    );
+
+  for (const mediaAssetId of mediaAssetIds) {
+    await page.goto(detailHref);
+    const card = page
+      .locator('li')
+      .filter({
+        has: page.locator(
+          `input[name="mediaAssetId"][value="${mediaAssetId}"]`
+        )
+      });
+    const status = (await card.innerText()).toLowerCase();
+    const buttonName = status.includes('pending')
+      ? 'Remove'
+      : status.includes('ready')
+        ? 'Remove from public profile'
+        : 'Retry storage cleanup';
+    await card.getByRole('button', { name: buttonName, exact: true }).click();
+    await expect(
+      card.getByText('Image removed and storage cleanup completed.')
+    ).toBeVisible();
+  }
+}
+
+async function createUnrelatedMediaFixture(suffix: string) {
+  const { default: prisma } = await import('../../src/lib/prisma');
+  const fixture = await prisma.$transaction(async (transaction) => {
+    const owner = await transaction.user.create({
+      data: {
+        name: 'Synthetic unrelated owner',
+        email: `e2e-unrelated-owner-${suffix}@example.invalid`,
+        emailVerified: true
+      },
+      select: { id: true }
+    });
+    const supplier = await transaction.supplier.create({
+      data: {
+        ownerUserId: owner.id,
+        businessName: `Synthetic unrelated media ${suffix}`,
+        slug: `test-only-e2e-media-${suffix}`,
+        phone: '+27115550000'
+      },
+      select: { id: true }
+    });
+    const media = await transaction.mediaAsset.create({
+      data: {
+        supplierId: supplier.id,
+        purpose: 'LOGO',
+        status: 'PENDING',
+        objectKey: `${supplier.id}/e2e-${suffix}.webp`,
+        mimeType: 'image/webp',
+        byteSize: 1,
+        width: 1,
+        height: 1,
+        altText: 'Unrelated synthetic image'
+      },
+      select: { id: true }
+    });
+    return {
+      ownerId: owner.id,
+      supplierId: supplier.id,
+      mediaAssetId: media.id
+    };
+  });
+  return { ...fixture, prisma };
+}
+
+async function deleteUnrelatedMediaFixture(
+  fixture: Awaited<ReturnType<typeof createUnrelatedMediaFixture>>
+) {
+  await fixture.prisma.$transaction(async (transaction) => {
+    await transaction.mediaAsset.deleteMany({
+      where: { id: fixture.mediaAssetId }
+    });
+    await transaction.supplier.deleteMany({
+      where: { id: fixture.supplierId }
+    });
+    await transaction.user.deleteMany({
+      where: { id: fixture.ownerId }
+    });
+  });
 }

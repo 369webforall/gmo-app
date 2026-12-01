@@ -6,7 +6,7 @@ A production-ready Next.js 16 SaaS starter: authentication, PostgreSQL, admin an
 
 ![GitHub stars](https://img.shields.io/github/stars/laguillo/nextjs-better-auth-prisma-template?style=flat&logo=github) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-> **One click → live app.** The Railway button provisions PostgreSQL, wires `DATABASE_URL`, applies migrations and gives you a public HTTPS URL. Only `RESEND_API_KEY` and Google OAuth keys are needed afterwards to enable emails and social login.
+> **One click → live app.** The Railway button provisions PostgreSQL, wires `DATABASE_URL`, applies migrations and gives you a public HTTPS URL. Mailjet and Google OAuth credentials enable transactional emails and social login.
 
 ## ✨ Main Features
 
@@ -19,7 +19,7 @@ A production-ready Next.js 16 SaaS starter: authentication, PostgreSQL, admin an
 - **Roles and Permissions**: Role system (Admin, User) with authorization enforced inside each page
 - **Database**: PostgreSQL with Prisma ORM and custom output in `src/generated/prisma`
 - **Modern UI**: Styled components with Tailwind CSS 4 and Shadcn UI (Base UI style, not Radix), dark by default with a Light / System / Dark selector
-- **Transactional Emails**: Email templates with React Email and sending via Resend
+- **Transactional Emails**: Email templates with React Email and sending via Mailjet
 - **Dashboards**: Pre-built layouts for admin and user panels
 - **Cache Components**: Next.js 16 Cache Components and Partial Prefetching are enabled, so pages prerender a static shell and stream the personalized parts
 - **Railway-ready**: Healthcheck at `/api/health`, restart on failure, and migrations applied on every start
@@ -34,7 +34,7 @@ A production-ready Next.js 16 SaaS starter: authentication, PostgreSQL, admin an
 - **[Prisma 7](https://www.prisma.io/)**: ORM for interacting with PostgreSQL, using the `@prisma/adapter-pg` driver adapter
 - **[Tailwind CSS 4](https://tailwindcss.com/)**: Fast and flexible styling
 - **[Shadcn UI](https://ui.shadcn.com/)** on **[Base UI](https://base-ui.com/)**: Accessible and customizable UI components
-- **[Resend](https://resend.com/)** and **[React Email](https://react.email/)**: Transactional emails
+- **[Mailjet](https://www.mailjet.com/)** and **[React Email](https://react.email/)**: Transactional emails
 - **[Oxlint](https://oxc.rs/docs/guide/usage/linter)**: Rust-based linter that replaces ESLint, with built-in Next.js, React and jsx-a11y rules
 - **[Bun](https://bun.sh/)**: Fast JavaScript runtime and package manager (recommended)
 
@@ -80,10 +80,11 @@ NEXT_PUBLIC_BASE_URL="http://localhost:3000" # In production: your public domain
 GOOGLE_CLIENT_ID="your_google_client_id"
 GOOGLE_CLIENT_SECRET="your_google_client_secret"
 
-# Email (Resend)
-RESEND_API_KEY="re_123456789"
+# Email (Mailjet)
+MAILJET_API_KEY="your_mailjet_api_key"
+MAILJET_SECRET_KEY="your_mailjet_secret_key"
+MAILJET_SENDER_EMAIL="noreply@yourapp.com"
 EMAIL_SENDER_NAME="Your App"
-EMAIL_SENDER_ADDRESS="noreply@yourapp.com"
 ```
 
 | Variable                                    | What it is for                                                                                                                                                                           |
@@ -93,8 +94,8 @@ EMAIL_SENDER_ADDRESS="noreply@yourapp.com"
 | `BETTER_AUTH_URL`                           | Public URL of the app (Better Auth's base URL).                                                                                                                                          |
 | `NEXT_PUBLIC_BASE_URL`                      | Public URL used for the OG image, sitemap, robots and password-reset links. Resolved at **build time**; falls back to `BETTER_AUTH_URL`.                                                 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`  | Google OAuth credentials. In Google Cloud Console add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI (use your production domain there when you deploy). |
-| `RESEND_API_KEY`                            | Resend API key, used for verification and password-reset emails.                                                                                                                         |
-| `EMAIL_SENDER_NAME`, `EMAIL_SENDER_ADDRESS` | The "From" of those emails. The address must be on a domain you have verified in Resend.                                                                                                 |
+| `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`     | Mailjet API credentials, used for verification, password-reset, and contact-form emails.                                                                                                 |
+| `MAILJET_SENDER_EMAIL`, `EMAIL_SENDER_NAME` | The verified Mailjet sender address and its display name.                                                                                                                                |
 
 ### 4. Configure the Database
 
@@ -120,7 +121,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 There is no UI to promote a user, so do it once by hand:
 
-1. Sign up at `/signup`. Email/password accounts must verify their email before they can sign in. With a working `RESEND_API_KEY` you get the verification email; without one, open `bunx prisma studio` and set `emailVerified` to `true` on your user (signing in with Google skips this step).
+1. Sign up at `/signup`. Email/password accounts must verify their email before they can sign in. With Mailjet configured, the verification email is sent automatically; without it, open `bunx prisma studio` and set `emailVerified` to `true` on your user (signing in with Google skips this step).
 2. In Prisma Studio, set the user's `role` to `admin`.
 3. Sign in and open `/admin`.
 
@@ -236,7 +237,7 @@ Click the **Deploy on Railway** button at the top. The template provisions Postg
 After the first deploy:
 
 1. Make sure `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_BASE_URL` are set. The last one is read at build time, so redeploy after changing it.
-2. Add `RESEND_API_KEY` (and `EMAIL_SENDER_NAME` / `EMAIL_SENDER_ADDRESS`) to enable verification and password-reset emails.
+2. Add `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAILJET_SENDER_EMAIL`, and `EMAIL_SENDER_NAME` to enable verification, password-reset, and contact-form emails. Make sure the sender address is verified in Mailjet.
 3. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and register `https://<your-domain>/api/auth/callback/google` as a redirect URI in Google Cloud Console.
 4. Promote your first admin as described in [step 6](#6-create-your-first-admin).
 

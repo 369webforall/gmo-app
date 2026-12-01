@@ -24,9 +24,9 @@ This document records the checked-in runtime foundation. Update it when dependen
 
 ## Email and configuration
 
-- Resend for verification and password-reset email
-- `EMAIL_SENDER_ADDRESS` must be an address on a domain verified in the Resend account. A sender using a consumer mailbox domain is normally rejected by Resend.
-- Resend API errors are surfaced in server logs; signup users can request a verification resend from the post-registration screen.
+- Mailjet for verification, password-reset, and contact-form email
+- `MAILJET_SENDER_EMAIL` must be verified in the Mailjet account.
+- Mailjet API errors are surfaced in server logs; signup users can request a verification resend from the post-registration screen.
 - Environment values are loaded from `.env.local` and `.env`
 - Public site origin: `NEXT_PUBLIC_BASE_URL` or `BETTER_AUTH_URL`
 - Railway healthcheck and migration startup are configured in `railway.toml`

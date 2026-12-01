@@ -5,6 +5,7 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { deleteBunnyImage, uploadBunnyImage, BunnyStorageError } from '@/lib/bunny-storage';
 import { processSupplierImage, SupplierImageValidationError } from '@/features/media/image-processing';
+import { uploadSupplierMediaWithRecovery } from '@/features/media/upload-recovery';
 import { isAuthenticated } from '@/server/user';
 import { consumePublicSubmissionSlot } from '@/server/enquiry-rate-limit';
 
@@ -175,29 +176,34 @@ export async function createSupplierMedia({
   });
 
   try {
-    await uploadBunnyImage(objectKey, processed.buffer);
+    await uploadSupplierMediaWithRecovery({
+      upload: () => uploadBunnyImage(objectKey, processed.buffer),
+      cleanup: () => deleteBunnyImage(objectKey),
+      markFailed: async () => {
+        await prisma.mediaAsset.update({
+          where: { id: media.id },
+          data: { status: 'FAILED' }
+        });
+      },
+      onRecoveryError: (phase, recoveryError) => {
+        const errorMessage =
+          recoveryError instanceof Error
+            ? recoveryError.message
+            : 'Unknown recovery error';
+        if (phase === 'cleanup') {
+          console.error('Bunny image cleanup after failed upload failed:', {
+            mediaAssetId: media.id,
+            error: errorMessage
+          });
+        } else {
+          console.error('Failed media asset could not be marked failed:', {
+            mediaAssetId: media.id,
+            error: errorMessage
+          });
+        }
+      }
+    });
   } catch (error) {
-    try {
-      await deleteBunnyImage(objectKey);
-    } catch (cleanupError) {
-      console.error('Bunny image cleanup after failed upload failed:', {
-        mediaAssetId: media.id,
-        error: cleanupError instanceof Error ? cleanupError.message : 'Unknown cleanup error'
-      });
-    }
-
-    try {
-      await prisma.mediaAsset.update({
-        where: { id: media.id },
-        data: { status: 'FAILED' }
-      });
-    } catch (updateError) {
-      console.error('Failed media asset could not be marked failed:', {
-        mediaAssetId: media.id,
-        error: updateError instanceof Error ? updateError.message : 'Unknown database error'
-      });
-    }
-
     if (error instanceof BunnyStorageError) {
       throw new SupplierMediaError(
         'Bunny Storage could not save the image. Please try again later.',

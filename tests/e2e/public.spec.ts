@@ -142,7 +142,23 @@ test('supplier directory renders safely', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Find local service providers' })
   ).toBeVisible();
-  await expect(page.getByText(/0 eligible suppliers/)).toBeVisible();
+  const supplierCount = page.getByText(/^\d+ eligible suppliers?$/);
+  await expect(supplierCount).toBeVisible();
+  const total = Number((await supplierCount.innerText()).split(' ')[0]);
+  const cards = page.locator('article');
+
+  if (total === 0) {
+    await expect(
+      page.getByText('No eligible suppliers match these filters.')
+    ).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    return;
+  }
+
+  await expect(cards).toHaveCount(Math.min(total, 12));
+  await expect(
+    cards.first().getByRole('link', { name: 'View profile' })
+  ).toHaveAttribute('href', /^\/b\/[^/]+$/);
 });
 
 test('protected supplier preview redirects anonymous users', async ({

@@ -2,13 +2,30 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin } from 'better-auth/plugins';
 import { nextCookies } from 'better-auth/next-js';
-import { Resend } from 'resend';
 import type { ReactElement } from 'react';
+import { render, toPlainText } from 'react-email';
 import ForgotPasswordEmail from '@/components/emails/reset-password';
 import VerifyEmail from '@/components/emails/verify-email';
+import { sendMailjetEmail } from '@/lib/mailjet';
 import prisma from '@/lib/prisma';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const localOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:3001',
+  'http://127.0.0.1:3001'
+];
+const configuredOrigins = [
+  process.env.BETTER_AUTH_URL,
+  process.env.NEXT_PUBLIC_APP_URL,
+  process.env.NEXT_PUBLIC_BASE_URL
+].filter((origin): origin is string => Boolean(origin));
+const trustedOrigins = [
+  ...new Set([
+    ...localOrigins,
+    ...configuredOrigins.map((origin) => new URL(origin).origin)
+  ])
+];
 
 async function sendTransactionalEmail({
   to,
@@ -19,44 +36,18 @@ async function sendTransactionalEmail({
   subject: string;
   react: ReactElement;
 }) {
-  const senderName = process.env.EMAIL_SENDER_NAME;
-  const senderAddress = process.env.EMAIL_SENDER_ADDRESS;
-
-  if (!process.env.RESEND_API_KEY || !senderName || !senderAddress) {
-    throw new Error(
-      'Transactional email is not configured. Set RESEND_API_KEY, EMAIL_SENDER_NAME, and EMAIL_SENDER_ADDRESS.'
-    );
-  }
-
-  const { data, error } = await resend.emails.send({
-    from: `${senderName} <${senderAddress}>`,
+  const html = await render(react);
+  await sendMailjetEmail({
     to,
     subject,
-    react
+    html,
+    text: toPlainText(html)
   });
-
-  if (error) {
-    console.error('Resend rejected a transactional email', {
-      name: error.name,
-      statusCode: error.statusCode,
-      message: error.message
-    });
-    throw new Error(`Resend rejected the email: ${error.message}`);
-  }
-
-  if (!data?.id) {
-    throw new Error('Resend accepted no email ID for a transactional email.');
-  }
 }
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
-  trustedOrigins: [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:3001',
-    'http://127.0.0.1:3001'
-  ],
+  trustedOrigins,
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
       await sendTransactionalEmail({

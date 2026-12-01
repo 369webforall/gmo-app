@@ -1,6 +1,6 @@
 # GrowMeOnline next-steps guide
 
-**Updated:** 27 November 2026  
+**Updated:** 1 December 2026
 **Authority:** `GrowMeOnline_Full_Stack_Architect_Skill_v2.6.md`  
 **Related documents:** [`IMPLEMENTATION-PLAN.md`](./IMPLEMENTATION-PLAN.md), [`IMPLEMENTATION-STATUS.md`](./IMPLEMENTATION-STATUS.md), [`PILOT_READINESS.md`](./PILOT_READINESS.md)
 
@@ -13,10 +13,10 @@ The v2.6 scope override means committed client and supplier self-service work is
 ## Current snapshot
 
 - Repository status reports implementation work in progress. Preserve the existing modified and untracked files; do not reset, clean, or overwrite them to start this guide.
-- The implementation status reports 21 unit tests, two rolled-back integration tests, passing lint/typecheck/build, and homepage/blog Playwright checks. Authenticated supplier-owner/admin browser acceptance is still skipped when its local test credentials are missing.
-- The supplier lifecycle browser test exists, but it creates/updates supplier data. Run it only against a dedicated, disposable test database and synthetic accounts.
-- Supplier media upload and moderation code exists; end-to-end owner/admin lifecycle and failed-upload cleanup acceptance remain open. Production uploads remain disabled.
-- The latest pilot readiness run found **0 of 6** category/city combinations ready. Each combination needs five eligible suppliers; one real supplier may count toward more than one combination if their approved categories and coverage qualify.
+- The implementation status reports 22 passing unit tests, three rolled-back integration tests, passing lint/typecheck/build, all 9 public Playwright checks, and a passing admin login/dashboard smoke test. The expanded supplier lifecycle browser test reaches owner sign-in but the configured synthetic owner password is rejected.
+- The supplier lifecycle browser test covers profile acceptance, private/public media visibility, owner/admin previews, upload/removal/moderation, cross-owner deletion denial, public metadata/sitemap behavior, and cleanup. It creates/updates supplier data, so run it only against a dedicated, disposable test database and synthetic accounts.
+- The live authenticated browser journey and Bunny failure-cleanup path remain unverified. Production uploads remain disabled.
+- The 1 December pilot readiness run found **1 of 6** category/city combinations ready; Plumbing/Pretoria has 6 eligible suppliers. Each combination needs five eligible suppliers; one real supplier may count toward more than one combination if their approved categories and coverage qualify.
 - Email-dependent verification needs a successful smoke test with the approved Resend sender configuration.
 - Privacy/legal approval, retention/deletion operations, backup/restore, monitoring, and deployment approval remain external readiness gates.
 
@@ -63,7 +63,7 @@ Do not use a reset, destructive migration, or seed against a database unless it 
 npm run test:e2e -- --grep "supplier owner and admin complete review"
 ```
 
-4. Confirm the test covers draft save, submit, admin change request, owner feedback/resubmission, approval, and visibility settings. Add a separate second-owner isolation assertion; the current lifecycle test does not prove cross-owner access is denied. Investigate any cleanup or data left by the run before reusing that database.
+4. Confirm the test covers draft save, submit, admin change request, owner feedback/resubmission, approval, visibility settings, and cross-owner media deletion denial. Investigate any cleanup or data left by the run before reusing that database.
 
 If the test is skipped, check that the four variables are present in the process environment used by Playwright. Never print their values when troubleshooting.
 
@@ -80,7 +80,7 @@ Verify, as separate owner, admin, and anonymous sessions:
 5. Public delivery works only for approved media on an eligible supplier.
 6. Invalid, oversized, mismatched, and failed uploads do not become public; failed and orphaned objects have a safe cleanup/reconciliation path.
 
-Add or finish Playwright coverage for the authenticated lifecycle and cleanup cases. Do not enable the upload flag against production storage for testing.
+The authenticated Playwright coverage is implemented but has not run because the configured synthetic owner password was rejected. Once valid local credentials are available, execute it against the disposable test database and development Bunny storage. Do not enable the upload flag against production storage for testing.
 
 ### 4. Finish public supplier-page acceptance
 

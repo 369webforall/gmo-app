@@ -19,7 +19,10 @@ const STEPS = [
 ];
 
 const KEYS = [
-  { name: 'RESEND_API_KEY', note: 'Verification and password-reset emails' },
+  { name: 'MAILJET_API_KEY', note: 'Transactional emails' },
+  { name: 'MAILJET_SECRET_KEY', note: 'Transactional emails' },
+  { name: 'MAILJET_SENDER_EMAIL', note: 'Verified Mailjet sender address' },
+  { name: 'EMAIL_SENDER_NAME', note: 'Sender display name' },
   { name: 'GOOGLE_CLIENT_ID', note: 'Google login' },
   { name: 'GOOGLE_CLIENT_SECRET', note: 'Google login' }
 ];
