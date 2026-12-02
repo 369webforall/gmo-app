@@ -287,57 +287,104 @@ function AudienceCard({
 
 function PricingSection() {
   const pricingBenefits = [
-    'Your first 5 qualified leads are completely free',
-    'Only approved, genuine customer enquiries count toward your quota',
-    'Rejected or spam enquiries never count against you',
-    'Upgrade to an active subscription for unlimited qualified leads'
+    'Verified business listing on GrowMeOnline',
+    'Business profile with logo and up to 6 photos',
+    'Customer enquiries via WhatsApp and in-app messaging',
+    'Supplier dashboard with enquiry tracking',
+    'Listed in category browsing and search',
+    'Verified badge shown to customers'
   ];
 
   return (
     <section id='pricing' className='bg-white px-5 py-16 sm:px-8 sm:py-20'>
-      <div className='mx-auto grid max-w-[1200px] gap-8 rounded-3xl border border-[#dce9e7] bg-[#f5faf9] p-6 sm:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center'>
-        <div>
+      <div className='mx-auto max-w-[1200px]'>
+        <div className='mx-auto max-w-[760px] text-center'>
           <p className='text-sm font-semibold tracking-wide text-[#135858] uppercase'>
-            Simple Pricing
+            Pricing
           </p>
-          <h2 className='mt-3 text-3xl font-bold tracking-tight text-[#090f24] sm:text-4xl'>
-            Your First 5 Qualified Leads Free
+          <h2 className='mt-3 text-3xl leading-tight font-bold tracking-tight text-[#090f24] text-balance sm:text-4xl'>
+            Your first 5 enquiries are free
           </h2>
-          <p className='mt-4 text-sm leading-6 text-[#62748e]'>
-            We only count leads that are worth your time. Enquiries are
-            reviewed by our team first, so your free quota is spent on real
-            customer opportunities — not spam.
+          <p className='mx-auto mt-4 max-w-[680px] text-sm leading-6 text-[#62748e] sm:text-base'>
+            Get verified and receive your first 5 customer enquiries at no cost.
+            After that, an active subscription is needed to keep receiving new
+            enquiries. No commission, no per-lead fees.
           </p>
-          <div className='mt-6 flex flex-wrap gap-3'>
+        </div>
+        <div className='mx-auto mt-8 grid max-w-[760px] gap-5 md:grid-cols-2'>
+          <article className='flex min-h-full flex-col rounded-2xl border border-[#dce9e7] bg-white p-6 shadow-[0_12px_30px_rgba(9,15,36,0.08)]'>
+            <div className='flex items-start justify-between gap-3'>
+              <div>
+                <p className='text-sm font-bold text-[#090f24]'>Supplier Annual</p>
+              </div>
+              <span className='inline-flex items-center gap-1 rounded-full bg-[#edf8f4] px-2.5 py-1 text-xs font-semibold text-[#188754]'>
+                <BadgeCheck aria-hidden='true' className='size-3.5' />
+                Verified listing
+              </span>
+            </div>
+            <div className='mt-5 flex items-end gap-2'>
+              <p className='text-4xl font-extrabold tracking-tight text-[#090f24]'>
+                R1,200
+              </p>
+              <p className='pb-1 text-sm italic text-[#62748e]'>/ year</p>
+            </div>
+            <p className='mt-1 text-xs leading-5 text-[#62748e]'>
+              Save R1,200 compared with month-to-month billing.
+            </p>
+            <ul className='mt-5 space-y-3'>
+              {pricingBenefits.map((benefit) => (
+                <li key={benefit} className='flex items-start gap-2 text-sm leading-5 text-[#263746]'>
+                  <Check aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-[#16a66a]' strokeWidth={2.5} />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
             <Link
               href='/supplier/join'
-              className='inline-flex h-11 items-center justify-center rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0f4b4b]'
+              className='mt-auto inline-flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#135858] to-[#abc945] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90'
             >
               List My Business
             </Link>
+            <p className='mt-3 text-center text-xs leading-5 text-[#62748e]'>
+              Free to sign up. First 5 enquiries free once verified.
+            </p>
+          </article>
+
+          <article className='flex min-h-full flex-col rounded-2xl border border-[#dce9e7] bg-white p-6'>
+            <div className='flex items-start justify-between gap-3'>
+              <p className='text-sm font-bold text-[#090f24]'>Supplier Monthly</p>
+              <span className='rounded-full bg-[#f1f5f7] px-2.5 py-1 text-xs font-semibold text-[#62748e]'>
+                Flexible
+              </span>
+            </div>
+            <div className='mt-5 flex items-end gap-2'>
+              <p className='text-4xl font-extrabold tracking-tight text-[#090f24]'>
+                R200
+              </p>
+              <p className='pb-1 text-sm italic text-[#62748e]'>/ month</p>
+            </div>
+            <p className='mt-1 text-xs leading-5 text-[#62748e]'>
+              Month-to-month access with no annual commitment.
+            </p>
+            <ul className='mt-5 space-y-3'>
+              {pricingBenefits.map((benefit) => (
+                <li key={benefit} className='flex items-start gap-2 text-sm leading-5 text-[#263746]'>
+                  <Check aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-[#16a66a]' strokeWidth={2.5} />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
             <Link
-              href='#contact-form'
-              className='inline-flex h-11 items-center justify-center rounded-xl border border-[#dce9e7] bg-white px-5 text-sm font-semibold text-[#090f24] transition-colors hover:bg-[#f8fafc]'
+              href='/supplier/join'
+              className='mt-auto inline-flex h-11 w-full items-center justify-center rounded-xl border border-[#135858] bg-white px-5 text-sm font-semibold text-[#135858] transition-colors hover:bg-[#f5faf9]'
             >
-              Ask us a question
+              Choose Monthly
             </Link>
-          </div>
+            <p className='mt-3 text-center text-xs leading-5 text-[#62748e]'>
+              Billing terms and recurring payments are confirmed before activation.
+            </p>
+          </article>
         </div>
-        <ul className='space-y-4'>
-          {pricingBenefits.map((benefit) => (
-            <li
-              key={benefit}
-              className='flex items-start gap-3 text-sm leading-6 text-[#263746]'
-            >
-              <Check
-                aria-hidden='true'
-                className='mt-1 size-4 shrink-0 text-[#16a66a]'
-                strokeWidth={2.5}
-              />
-              {benefit}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
