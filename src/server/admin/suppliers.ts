@@ -111,6 +111,11 @@ const mediaReviewSchema = z.object({
   reason: z.string().trim().min(5).max(500)
 });
 
+const supplierArchiveSchema = z.object({
+  supplierId: z.uuid(),
+  reason: z.string().trim().min(5).max(500)
+});
+
 export type SupplierMediaReviewResult =
   | { success: true; supplierId: string; slug: string }
   | {
@@ -120,14 +125,20 @@ export type SupplierMediaReviewResult =
       slug?: string;
     };
 
-export async function listAdminSuppliers(requestedPage: number) {
+export async function listAdminSuppliers(
+  requestedPage: number,
+  archived = false
+) {
   await requireAdmin();
 
-  const total = await prisma.supplier.count({ where: { deletedAt: null } });
+  const where = archived
+    ? { deletedAt: { not: null } }
+    : { deletedAt: null };
+  const total = await prisma.supplier.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.max(1, Math.min(requestedPage, pageCount));
   const suppliers = await prisma.supplier.findMany({
-    where: { deletedAt: null },
+    where,
     select: {
       id: true,
       businessName: true,
@@ -158,6 +169,201 @@ export async function listAdminSuppliers(requestedPage: number) {
   });
 
   return { suppliers, page, pageCount, total };
+}
+
+export async function archiveAdminSupplier(
+  formData: FormData
+): Promise<SupplierMutationResult> {
+  const actor = await requireAdmin();
+  const parsed = supplierArchiveSchema.safeParse({
+    supplierId: formData.get('supplierId'),
+    reason: formData.get('reason')
+  });
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.error.issues[0]?.message ?? 'Check the archive details.'
+    };
+  }
+
+  return prisma.$transaction(async (transaction) => {
+    const current = await transaction.supplier.findFirst({
+      where: { id: parsed.data.supplierId, deletedAt: null },
+      select: {
+        id: true,
+        updatedAt: true,
+        status: true,
+        isVerified: true,
+        isIndexable: true,
+        isActive: true
+      }
+    });
+
+    if (!current) {
+      return { success: false, message: 'Supplier not found.' };
+    }
+
+    const updated = await transaction.supplier.updateMany({
+      where: {
+        id: current.id,
+        updatedAt: current.updatedAt,
+        deletedAt: null
+      },
+      data: {
+        deletedAt: new Date(),
+        isActive: false,
+        isIndexable: false
+      }
+    });
+
+    if (updated.count !== 1) {
+      return {
+        success: false,
+        message: 'Another admin updated this supplier. Reload and try again.'
+      };
+    }
+
+    await writeAdminAuditEvent(transaction, {
+      actorUserId: actor.id,
+      action: 'SUPPLIER_ARCHIVED',
+      entityType: 'SUPPLIER',
+      entityId: current.id,
+      details: {
+        reason: parsed.data.reason,
+        previousStatus: current.status,
+        previousIsVerified: current.isVerified,
+        previousIsIndexable: current.isIndexable,
+        previousIsActive: current.isActive
+      }
+    });
+
+    return { success: true, supplierId: current.id };
+  });
+}
+
+export async function restoreAdminSupplier(
+  formData: FormData
+): Promise<SupplierMutationResult> {
+  const actor = await requireAdmin();
+  const parsed = supplierArchiveSchema.safeParse({
+    supplierId: formData.get('supplierId'),
+    reason: formData.get('reason')
+  });
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.error.issues[0]?.message ?? 'Check the restore details.'
+    };
+  }
+
+  return prisma.$transaction(async (transaction) => {
+    const current = await transaction.supplier.findFirst({
+      where: { id: parsed.data.supplierId, deletedAt: { not: null } },
+      select: {
+        id: true,
+        updatedAt: true,
+        status: true,
+        isVerified: true,
+        verificationMethod: true,
+        verifiedAt: true,
+        verifiedByUserId: true,
+        isIndexable: true,
+        isActive: true
+      }
+    });
+
+    if (!current) {
+      return { success: false, message: 'Archived supplier not found.' };
+    }
+
+    const updated = await transaction.supplier.updateMany({
+      where: {
+        id: current.id,
+        updatedAt: current.updatedAt,
+        deletedAt: { not: null }
+      },
+      data: {
+        deletedAt: null,
+        isActive: true,
+        status: 'DRAFT',
+        isVerified: false,
+        verificationMethod: null,
+        verifiedAt: null,
+        verifiedByUserId: null,
+        isIndexable: false,
+        isContactNamePublic: false,
+        isPhonePublic: false,
+        isEmailPublic: false,
+        isWebsitePublic: false
+      }
+    });
+
+    if (updated.count !== 1) {
+      return {
+        success: false,
+        message: 'Another admin updated this supplier. Reload and try again.'
+      };
+    }
+
+    if (current.status !== 'DRAFT') {
+      await transaction.supplierReviewEvent.create({
+        data: {
+          supplierId: current.id,
+          actorUserId: actor.id,
+          type: 'STATUS_CHANGED',
+          fromStatus: current.status,
+          toStatus: 'DRAFT',
+          fromVerified: current.isVerified,
+          toVerified: false,
+          reason: parsed.data.reason
+        }
+      });
+    }
+
+    if (
+      current.isVerified ||
+      current.verificationMethod !== null ||
+      current.verifiedAt !== null ||
+      current.verifiedByUserId !== null
+    ) {
+      await transaction.supplierReviewEvent.create({
+        data: {
+          supplierId: current.id,
+          actorUserId: actor.id,
+          type: 'VERIFICATION_CHANGED',
+          fromStatus: current.status,
+          toStatus: 'DRAFT',
+          fromVerified: current.isVerified,
+          toVerified: false,
+          reason: parsed.data.reason,
+          details: {
+            fromMethod: current.verificationMethod,
+            toMethod: null
+          }
+        }
+      });
+    }
+
+    await writeAdminAuditEvent(transaction, {
+      actorUserId: actor.id,
+      action: 'SUPPLIER_RESTORED',
+      entityType: 'SUPPLIER',
+      entityId: current.id,
+      details: {
+        reason: parsed.data.reason,
+        previousStatus: current.status,
+        previousIsVerified: current.isVerified,
+        previousIsIndexable: current.isIndexable,
+        previousIsActive: current.isActive,
+        restoredStatus: 'DRAFT',
+        publicContactPreferencesReset: true
+      }
+    });
+
+    return { success: true, supplierId: current.id };
+  });
 }
 
 export async function getSupplierFormOptions() {

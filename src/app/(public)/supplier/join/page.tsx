@@ -12,54 +12,71 @@ export const metadata: Metadata = {
 
 export default function SupplierJoinPage() {
   return (
-    <main className='bg-background min-h-screen px-5 py-8 sm:px-8 sm:py-12'>
+    <main className='relative isolate min-h-screen overflow-hidden bg-[#f2f7f5] px-5 py-7 text-[#102b2a] sm:px-8 sm:py-10'>
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute -top-48 right-[-10rem] -z-10 size-[34rem] rounded-full bg-[#d8ece6] opacity-80 blur-3xl'
+      />
       <div className='mx-auto max-w-6xl'>
-        <Link href='/' className='text-xl font-bold tracking-tight'>
+        <Link
+          href='/'
+          className='text-xl font-bold tracking-tight text-[#183b37] transition-colors hover:text-[#135858]'
+        >
           GrowMe<span className='text-primary'>Online</span>
         </Link>
 
-        <div className='mt-10 grid items-start gap-12 lg:grid-cols-2'>
-          <section>
-            <p className='text-primary text-sm font-semibold tracking-wide uppercase'>
-              For local service providers
-            </p>
-            <h1 className='mt-3 text-3xl font-semibold tracking-tight sm:text-4xl'>
+        <div className='mt-8 grid items-start gap-5 lg:grid-cols-2 lg:gap-8'>
+          <section className='relative overflow-hidden rounded-[30px] border border-[#d6e7e1] bg-gradient-to-br from-[#e2f1ec] via-white/90 to-[#dcefe9] p-6 shadow-[0_12px_34px_rgba(16,54,49,0.06)] sm:rounded-[32px] sm:p-9'>
+            <div
+              aria-hidden='true'
+              className='absolute -top-20 -right-12 size-56 rounded-full bg-[#cce5dc]/70 blur-3xl'
+            />
+            <div className='relative'>
+              <p className='text-sm font-bold tracking-[0.14em] text-[#135858] uppercase'>
+                For local service providers
+              </p>
+              <h1 className='mt-3 text-3xl font-bold tracking-[-0.03em] text-[#102b2a] sm:text-4xl'>
               Create your supplier profile
-            </h1>
-            <p className='text-muted-foreground mt-4 max-w-xl leading-7'>
-              Register your business, choose the services and areas you cover,
-              then submit your profile for review.
-            </p>
+              </h1>
+              <p className='mt-4 max-w-xl leading-7 text-[#526b65]'>
+                Register your business, choose the services and areas you cover,
+                then submit your profile for review.
+              </p>
 
-            <ol className='mt-8 space-y-5'>
-              <li>
-                <h2 className='font-semibold'>
-                  1. Create and verify your account
-                </h2>
-                <p className='text-muted-foreground mt-1 text-sm leading-6'>
-                  We use your account to keep your supplier profile under your
-                  control.
-                </p>
-              </li>
-              <li>
-                <h2 className='font-semibold'>2. Add your business details</h2>
-                <p className='text-muted-foreground mt-1 text-sm leading-6'>
-                  Provide your business name, services, service areas, and
-                  contact details.
-                </p>
-              </li>
-              <li>
-                <h2 className='font-semibold'>3. Submit for review</h2>
-                <p className='text-muted-foreground mt-1 text-sm leading-6'>
-                  Your profile stays private until it has been reviewed and
-                  approved. Approval, verification, and public indexing are
-                  separate checks.
-                </p>
-              </li>
-            </ol>
+              <ol className='mt-7 space-y-3'>
+                <li className='rounded-2xl border border-white/90 bg-white/80 p-4'>
+                  <h2 className='font-semibold text-[#183b37]'>
+                    1. Create and verify your account
+                  </h2>
+                  <p className='mt-1 text-sm leading-6 text-[#627873]'>
+                    We use your account to keep your supplier profile under
+                    your control.
+                  </p>
+                </li>
+                <li className='rounded-2xl border border-white/90 bg-white/80 p-4'>
+                  <h2 className='font-semibold text-[#183b37]'>
+                    2. Add your business details
+                  </h2>
+                  <p className='mt-1 text-sm leading-6 text-[#627873]'>
+                    Provide your business name, services, service areas, and
+                    contact details.
+                  </p>
+                </li>
+                <li className='rounded-2xl border border-white/90 bg-white/80 p-4'>
+                  <h2 className='font-semibold text-[#183b37]'>
+                    3. Submit for review
+                  </h2>
+                  <p className='mt-1 text-sm leading-6 text-[#627873]'>
+                    Your profile stays private until it has been reviewed and
+                    approved. Approval, verification, and public indexing are
+                    separate checks.
+                  </p>
+                </li>
+              </ol>
+            </div>
           </section>
 
-          <section className='border-border bg-card rounded-3xl border p-5 sm:p-8'>
+          <section className='rounded-[30px] border border-white bg-white p-5 shadow-[0_14px_38px_rgba(16,54,49,0.08)] sm:rounded-[32px] sm:p-8'>
             <SignupForm
               callbackURL='/dashboard/supplier'
               heading='Create your supplier account'

@@ -13,11 +13,11 @@ The v2.6 scope override means committed client and supplier self-service work is
 ## Current snapshot
 
 - Repository status reports implementation work in progress. Preserve the existing modified and untracked files; do not reset, clean, or overwrite them to start this guide.
-- The implementation status reports 22 passing unit tests, three rolled-back integration tests, passing lint/typecheck/build, all 9 public Playwright checks, and a passing admin login/dashboard smoke test. The expanded supplier lifecycle browser test reaches owner sign-in but the configured synthetic owner password is rejected.
+- The latest checks report 23 passing unit tests, three rolled-back integration tests, passing lint/typecheck/build, all 9 public Playwright checks, a passing admin dashboard smoke, and a passing admin archive/restore browser test. The synthetic owner can sign in; the full supplier lifecycle journey remains unverified.
 - The supplier lifecycle browser test covers profile acceptance, private/public media visibility, owner/admin previews, upload/removal/moderation, cross-owner deletion denial, public metadata/sitemap behavior, and cleanup. It creates/updates supplier data, so run it only against a dedicated, disposable test database and synthetic accounts.
-- The live authenticated browser journey and Bunny failure-cleanup path remain unverified. Production uploads remain disabled.
+- The synthetic Pretoria Plumbing supplier is pending approval, unverified, and non-indexable. Its image upload returned 502 and left a failed media row with no stored Bunny object; owner uploads are disabled for the current review status. Production uploads remain disabled.
 - The 1 December pilot readiness run found **1 of 6** category/city combinations ready; Plumbing/Pretoria has 6 eligible suppliers. Each combination needs five eligible suppliers; one real supplier may count toward more than one combination if their approved categories and coverage qualify.
-- Email-dependent verification needs a successful smoke test with the approved Resend sender configuration.
+- Email-dependent verification needs a successful smoke test with the approved Mailjet sender configuration.
 - Privacy/legal approval, retention/deletion operations, backup/restore, monitoring, and deployment approval remain external readiness gates.
 
 ## Step-by-step sequence
@@ -80,7 +80,7 @@ Verify, as separate owner, admin, and anonymous sessions:
 5. Public delivery works only for approved media on an eligible supplier.
 6. Invalid, oversized, mismatched, and failed uploads do not become public; failed and orphaned objects have a safe cleanup/reconciliation path.
 
-The authenticated Playwright coverage is implemented but has not run because the configured synthetic owner password was rejected. Once valid local credentials are available, execute it against the disposable test database and development Bunny storage. Do not enable the upload flag against production storage for testing.
+The authenticated Playwright coverage is implemented but has not completed. Owner sign-in succeeded in a scoped flow. Before retrying the image upload, an admin must request changes so the pending supplier profile becomes editable; then execute against the disposable test database and development Bunny storage. Do not enable the upload flag against production storage for testing.
 
 ### 4. Finish public supplier-page acceptance
 

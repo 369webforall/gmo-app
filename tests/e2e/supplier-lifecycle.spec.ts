@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { config } from 'dotenv';
 import { expect, test, type Page } from '@playwright/test';
+import { Pool } from 'pg';
 import sharp from 'sharp';
 
 config({ path: '.env.local' });
@@ -16,6 +17,9 @@ const hasTestCredentials = Boolean(
   supplierEmail && supplierPassword && adminEmail && adminPassword
 );
 const hasAdminTestCredentials = Boolean(adminEmail && adminPassword);
+const hasDisposableTestDatabase =
+  process.env.GMO_E2E_TEST_DATABASE === 'true' &&
+  Boolean(process.env.DATABASE_URL);
 
 test('configured admin can access the admin dashboard', async ({ page }) => {
   test.skip(
@@ -27,6 +31,133 @@ test('configured admin can access the admin dashboard', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Pilot operations' })
   ).toBeVisible({ timeout: 15_000 });
+});
+
+test('admin can archive and restore a supplier as a private draft', async ({
+  page
+}) => {
+  test.setTimeout(120_000);
+  test.skip(
+    !hasAdminTestCredentials || !hasDisposableTestDatabase,
+    'Configure synthetic admin credentials and explicitly enable the disposable E2E database.'
+  );
+
+  const suffix = randomUUID();
+  const businessName = `Synthetic archive lifecycle ${suffix}`;
+  const supplierId = randomUUID();
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  let fixtureCreated = false;
+
+  try {
+    await pool.query(
+      `INSERT INTO "supplier" ("id", "businessName", "slug", "phone", "status", "isVerified", "verificationMethod", "verifiedAt", "isIndexable", "updatedAt")
+       VALUES ($1, $2, $3, $4, 'APPROVED', true, $5, NOW(), true, NOW())`,
+      [
+        supplierId,
+        businessName,
+        `archive-lifecycle-${suffix}`,
+        '+27115550111',
+        'Synthetic test fixture only'
+      ]
+    );
+    fixtureCreated = true;
+
+    await signIn(page, adminEmail!, adminPassword!, true);
+    await page.goto(`/admin/suppliers/${supplierId}`);
+    await expect(
+      page.getByRole('heading', { name: businessName })
+    ).toBeVisible();
+
+    await page
+      .getByLabel('Archive reason')
+      .fill('Synthetic archive lifecycle test');
+    await page.getByRole('button', { name: 'Archive supplier' }).click();
+    await expect(page).toHaveURL(/\/admin\/suppliers\?archived=1$/);
+
+    const archivedRow = page
+      .getByRole('row')
+      .filter({ hasText: businessName });
+    await expect(archivedRow.getByText('Archived', { exact: true })).toBeVisible();
+    const archivedSupplier = await pool.query(
+      `SELECT "deletedAt", "isActive", "isIndexable"
+       FROM "supplier" WHERE "id" = $1`,
+      [supplierId]
+    );
+    expect(archivedSupplier.rows[0]).toMatchObject({
+      isActive: false,
+      isIndexable: false
+    });
+    expect(archivedSupplier.rows[0]?.deletedAt).not.toBeNull();
+
+    await archivedRow
+      .getByLabel('Restore reason')
+      .fill('Synthetic restore lifecycle test');
+    await archivedRow
+      .getByRole('button', { name: 'Restore as private draft' })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/suppliers$/, { timeout: 30_000 });
+
+    const restoredSupplier = await pool.query(
+      `SELECT "deletedAt", "status", "isActive", "isVerified", "isIndexable",
+              "isContactNamePublic", "isPhonePublic", "isEmailPublic", "isWebsitePublic"
+       FROM "supplier" WHERE "id" = $1`,
+      [supplierId]
+    );
+    expect(restoredSupplier.rows[0]).toEqual({
+      deletedAt: null,
+      status: 'DRAFT',
+      isActive: true,
+      isVerified: false,
+      isIndexable: false,
+      isContactNamePublic: false,
+      isPhonePublic: false,
+      isEmailPublic: false,
+      isWebsitePublic: false
+    });
+
+    const auditActions = await pool.query(
+      `SELECT "action", "details" FROM "admin_audit_event"
+       WHERE "entityType" = 'SUPPLIER' AND "entityId" = $1
+       ORDER BY "createdAt" ASC`,
+      [supplierId]
+    );
+    expect(
+      auditActions.rows.map((event) => ({
+        action: event.action,
+        reason: event.details.reason
+      }))
+    ).toEqual([
+      {
+        action: 'SUPPLIER_ARCHIVED',
+        reason: 'Synthetic archive lifecycle test'
+      },
+      {
+        action: 'SUPPLIER_RESTORED',
+        reason: 'Synthetic restore lifecycle test'
+      }
+    ]);
+  } finally {
+    try {
+      if (fixtureCreated) {
+        await pool.query('BEGIN');
+        await pool.query(
+          'DELETE FROM "supplier_review_event" WHERE "supplierId" = $1',
+          [supplierId]
+        );
+        await pool.query(
+          `DELETE FROM "admin_audit_event"
+           WHERE "entityType" = 'SUPPLIER' AND "entityId" = $1`,
+          [supplierId]
+        );
+        await pool.query('DELETE FROM "supplier" WHERE "id" = $1', [
+          supplierId
+        ]);
+        await pool.query('COMMIT');
+      }
+    } finally {
+      await pool.end();
+    }
+  }
 });
 
 test('supplier owner and admin complete profile and media acceptance', async ({

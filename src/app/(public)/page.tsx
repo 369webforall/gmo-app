@@ -9,6 +9,10 @@ import { Features } from '@/components/landing/features';
 import { HomepageAuthActions } from '@/components/landing/homepage-auth-actions';
 import { HomepageSections } from '@/components/landing/homepage-sections';
 import {
+  PILOT_CATEGORIES,
+  PILOT_CITIES
+} from '@/features/enquiries/pilot-catalog';
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -199,82 +203,143 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
         </nav>
       </header>
 
-      <section className='px-5 pt-14 pb-16 sm:px-8 sm:pt-20 sm:pb-20'>
-        <div className='mx-auto grid max-w-[1376px] items-center gap-10 lg:grid-cols-[0.98fr_1.02fr] lg:gap-12'>
-          <div>
-            <h1 className='max-w-[620px] text-[2.65rem] leading-[1.12] font-bold tracking-[-0.045em] text-balance sm:text-5xl lg:text-[3.55rem]'>
-              Find <span className='text-[#135858]'>Trusted Suppliers.</span>
-              <br />
-              Get <span className='text-[#135858]'>More Customers.</span>
-              <br />
-              Grow Online.
-            </h1>
-            <p className='mt-6 max-w-[640px] text-base leading-7 text-[#62748e] sm:text-lg sm:leading-8'>
-              Find reliable suppliers with confidence, or showcase your
-              business and receive qualified customer enquiries. All on one
-              trusted platform.
+      <section className='relative isolate overflow-hidden bg-[#f2f8f6] px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-20'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute -top-32 right-[-8rem] -z-10 size-[30rem] rounded-full bg-[#d9efeb] opacity-70 blur-3xl'
+        />
+        <div className='mx-auto grid max-w-[1376px] items-center gap-9 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12'>
+          <div className='max-w-[640px]'>
+            <p className='inline-flex items-center gap-2 rounded-full border border-[#cfe4df] bg-white/80 px-3.5 py-2 text-xs font-semibold tracking-wide text-[#135858] uppercase shadow-sm'>
+              <span
+                aria-hidden='true'
+                className='size-2 rounded-full bg-[#16a66a]'
+              />
+              Johannesburg &amp; Pretoria home-service pilot
             </p>
-            <div className='mt-8 flex flex-col gap-3 sm:flex-row'>
+            <h1 className='mt-6 max-w-[620px] text-[2.65rem] leading-[1.08] font-bold tracking-[-0.045em] text-balance text-[#090f24] sm:text-5xl lg:text-[3.65rem]'>
+              Find a trusted{' '}
+              <span className='text-[#135858]'>local service provider.</span>
+            </h1>
+            <p className='mt-5 max-w-[570px] text-base leading-7 text-[#52677a] sm:text-lg sm:leading-8'>
+              Browse reviewed business profiles by service and area. Clear
+              information helps you choose your next step with confidence.
+            </p>
+
+            <form
+              action='/suppliers'
+              method='get'
+              className='mt-7 grid gap-3 rounded-2xl border border-[#dce9e7] bg-white p-4 shadow-[0_14px_36px_rgba(19,88,88,0.1)] sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5'
+            >
+              <label
+                htmlFor='hero-category'
+                className='text-xs font-semibold tracking-wide text-[#52677a] uppercase'
+              >
+                What service?
+                <select
+                  id='hero-category'
+                  name='category'
+                  defaultValue=''
+                  className='mt-2 h-12 w-full rounded-xl border border-[#dbe5e7] bg-white px-3 text-sm font-medium text-[#142b36] outline-none transition focus-visible:ring-2 focus-visible:ring-[#135858]'
+                >
+                  <option value=''>All services</option>
+                  {PILOT_CATEGORIES.map((category) => (
+                    <option key={category.id} value={category.slug}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label
+                htmlFor='hero-city'
+                className='text-xs font-semibold tracking-wide text-[#52677a] uppercase'
+              >
+                Where?
+                <select
+                  id='hero-city'
+                  name='city'
+                  defaultValue=''
+                  className='mt-2 h-12 w-full rounded-xl border border-[#dbe5e7] bg-white px-3 text-sm font-medium text-[#142b36] outline-none transition focus-visible:ring-2 focus-visible:ring-[#135858]'
+                >
+                  <option value=''>All areas</option>
+                  {PILOT_CITIES.map((city) => (
+                    <option key={city.id} value={city.slug}>
+                      {city.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type='submit'
+                className='inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(19,88,88,0.18)] transition-colors hover:bg-[#0f4b4b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#135858]'
+              >
+                Find suppliers
+                <ArrowRight aria-hidden='true' className='size-4' />
+              </button>
+            </form>
+
+            <div className='mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#52677a] sm:text-sm'>
+              <span className='inline-flex items-center gap-2'>
+                <Check
+                  aria-hidden='true'
+                  className='size-4 text-[#16875b]'
+                  strokeWidth={2.5}
+                />
+                Profiles reviewed before public listing
+              </span>
+              <span className='inline-flex items-center gap-2'>
+                <Check
+                  aria-hidden='true'
+                  className='size-4 text-[#16875b]'
+                  strokeWidth={2.5}
+                />
+                Suppliers control public contact details
+              </span>
+            </div>
+            <div className='mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm'>
               <Link
                 href='/suppliers'
-                className='inline-flex h-[60px] items-center justify-center rounded-2xl bg-[#135858] px-7 text-base font-semibold text-white shadow-[0_12px_22px_rgba(19,88,88,0.2)] transition-colors hover:bg-[#0f4b4b]'
+                className='font-semibold text-[#135858] underline decoration-[#9fc8be] underline-offset-4 hover:text-[#0f4b4b]'
               >
-                Find a Supplier
+                Browse the full directory
               </Link>
               <Link
                 href='/supplier/join'
-                className='inline-flex h-[60px] items-center justify-center rounded-2xl border border-[#e2e8f0] bg-white px-7 text-base font-semibold text-[#090f24] transition-colors hover:bg-[#f8fafc]'
+                className='inline-flex items-center gap-1.5 font-semibold text-[#263746] hover:text-[#135858]'
               >
-                List My Business
-              </Link>
-            </div>
-            <div className='mt-5 flex max-w-[640px] flex-col gap-4 rounded-2xl border border-[#dce9e7] bg-[#f5faf9] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5'>
-              <div>
-                <p className='text-sm font-semibold text-[#090f24]'>
-                  Looking for a service?
-                </p>
-                <p className='mt-1 text-sm leading-6 text-[#62748e]'>
-                  Create a client account to manage your details and view your
-                  service enquiries.
-                </p>
-              </div>
-              <Link
-                href='/signup'
-                className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#dce9e7] bg-white px-4 text-sm font-semibold text-[#135858] transition-colors hover:bg-[#edf7f5]'
-              >
-                Register as a client
+                Are you a supplier? List your business
                 <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
             </div>
-            <ul className='mt-8 grid max-w-[560px] grid-cols-2 gap-x-6 gap-y-3 text-sm text-[#62748e] sm:text-base'>
-              {[
-                'Reviewed Supplier Profiles',
-                'Category and Area Discovery',
-                'South African Businesses',
-                'Private Contact Controls'
-              ].map((benefit) => (
-                <li key={benefit} className='flex items-center gap-2'>
-                  <Check
-                    aria-hidden='true'
-                    className='size-[18px] shrink-0 text-[#16a66a]'
-                    strokeWidth={3}
-                  />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
+            <Link
+              href='/signup'
+              className='mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#62748e] hover:text-[#135858]'
+            >
+              Create a client account to manage your profile and enquiries
+              <ArrowRight aria-hidden='true' className='size-3.5' />
+            </Link>
           </div>
-          <div className='relative mx-auto flex aspect-[1.92] w-full max-w-[700px] rounded-[24px] border border-[#e4eaf0] bg-white p-2 shadow-[0_20px_50px_rgba(19,88,88,0.08)]'>
-            <div className='relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-[18px]'>
-              <Image
-                src='/growmeonline-marketplace-illustration.png'
-                alt='GrowMeOnline connecting customers with trusted suppliers across South Africa'
-                fill
-                priority
-                sizes='(max-width: 1024px) 100vw, 52vw'
-                className='object-cover'
-              />
+
+          <div className='relative mx-auto w-full max-w-[760px]'>
+            <div
+              aria-hidden='true'
+              className='absolute -inset-3 -z-10 rounded-[32px] bg-white/60 blur-xl'
+            />
+            <div className='relative aspect-[1.92] overflow-hidden rounded-[24px] border border-white bg-white p-2 shadow-[0_24px_60px_rgba(19,88,88,0.14)] sm:rounded-[30px] sm:p-3'>
+              <div className='relative size-full overflow-hidden rounded-[18px] sm:rounded-[22px]'>
+                <Image
+                  src='/growmeonline-marketplace-illustration.png'
+                  alt='A customer and a local business owner connecting through GrowMeOnline'
+                  fill
+                  priority
+                  sizes='(max-width: 1024px) 100vw, 58vw'
+                  className='object-cover'
+                />
+              </div>
             </div>
+            <p className='mt-3 text-center text-xs text-[#62748e]'>
+              Helping customers and local businesses take the next step
+            </p>
           </div>
         </div>
       </section>

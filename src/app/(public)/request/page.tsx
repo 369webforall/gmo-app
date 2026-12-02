@@ -26,33 +26,37 @@ export default function RequestPage({
   searchParams: SearchParams;
 }) {
   return (
-    <main className='bg-background min-h-screen px-5 py-10 sm:px-8 sm:py-16'>
+    <main className='relative isolate min-h-screen overflow-hidden bg-[#f2f7f5] px-5 py-8 text-[#102b2a] sm:px-8 sm:py-12'>
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute -top-48 right-[-10rem] -z-10 size-[34rem] rounded-full bg-[#d8ece6] opacity-80 blur-3xl'
+      />
       <div className='mx-auto w-full max-w-3xl'>
         <Link
           href='/'
-          className='text-primary inline-flex items-center gap-2 text-sm font-semibold'
+          className='inline-flex items-center gap-2 text-sm font-semibold text-[#135858] transition-colors hover:text-[#0f4b4b]'
         >
           <span aria-hidden='true'>←</span> GrowMeOnline
         </Link>
 
-        <header className='mt-10 max-w-2xl'>
-          <p className='text-primary text-sm font-semibold tracking-wide uppercase'>
+        <header className='mt-8 rounded-[28px] border border-[#d6e7e1] bg-gradient-to-br from-[#e2f1ec] via-white/90 to-[#dcefe9] p-6 shadow-[0_12px_34px_rgba(16,54,49,0.06)] sm:rounded-[32px] sm:p-9'>
+          <p className='text-sm font-bold tracking-[0.14em] text-[#135858] uppercase'>
             Home repairs and maintenance
           </p>
-          <h1 className='mt-3 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl'>
+          <h1 className='mt-3 text-3xl leading-tight font-bold tracking-[-0.03em] text-balance text-[#102b2a] sm:text-4xl'>
             Tell us what needs doing.
           </h1>
-          <p className='text-muted-foreground mt-4 text-base leading-7'>
+          <p className='mt-4 max-w-2xl text-base leading-7 text-[#526b65]'>
             We review each request before making an introduction. This pilot is
             for non-emergency work in Johannesburg and Pretoria.
           </p>
         </header>
 
-        <div className='border-border bg-card mt-8 rounded-3xl border p-5 shadow-sm sm:p-8'>
+        <div className='mt-5 rounded-[28px] border border-white bg-white p-5 shadow-[0_14px_38px_rgba(16,54,49,0.08)] sm:rounded-[32px] sm:p-8'>
           {isPilotIntakeEnabled() ? (
             <Suspense
               fallback={
-                <p className='text-muted-foreground text-sm' role='status'>
+                <p className='text-sm text-[#627873]' role='status'>
                   Preparing the request form…
                 </p>
               }
@@ -61,13 +65,13 @@ export default function RequestPage({
             </Suspense>
           ) : (
             <section aria-live='polite' className='py-6'>
-              <p className='text-primary text-sm font-semibold'>
+              <p className='text-sm font-bold tracking-wide text-[#135858] uppercase'>
                 Controlled pilot
               </p>
-              <h2 className='mt-2 text-2xl font-semibold'>
+              <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#102b2a]'>
                 Enquiry intake is temporarily closed.
               </h2>
-              <p className='text-muted-foreground mt-3 leading-7'>
+              <p className='mt-3 leading-7 text-[#627873]'>
                 GrowMeOnline is preparing supplier coverage and staffed review
                 capacity before accepting live requests.
               </p>

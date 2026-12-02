@@ -4,10 +4,12 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { SupplierActionState } from '@/features/suppliers/action-state';
 import {
+  archiveAdminSupplier,
   createAdminSupplier,
   linkAdminSupplierOwner,
   reviewAdminSupplier,
   reviewAdminSupplierMedia,
+  restoreAdminSupplier,
   updateAdminSupplierProfile
 } from '@/server/admin/suppliers';
 
@@ -38,6 +40,36 @@ export async function updateSupplierAction(
   revalidatePath('/admin/suppliers');
   revalidatePath(`/admin/suppliers/${result.supplierId}`);
   return { status: 'success', message: 'Supplier details saved.' };
+}
+
+export async function archiveSupplierAction(
+  _previousState: SupplierActionState,
+  formData: FormData
+): Promise<SupplierActionState> {
+  const result = await archiveAdminSupplier(formData);
+
+  if (!result.success) {
+    return { status: 'error', message: result.message };
+  }
+
+  revalidatePath('/admin/suppliers');
+  revalidatePath(`/admin/suppliers/${result.supplierId}`);
+  redirect('/admin/suppliers?archived=1');
+}
+
+export async function restoreSupplierAction(
+  _previousState: SupplierActionState,
+  formData: FormData
+): Promise<SupplierActionState> {
+  const result = await restoreAdminSupplier(formData);
+
+  if (!result.success) {
+    return { status: 'error', message: result.message };
+  }
+
+  revalidatePath('/admin/suppliers');
+  revalidatePath(`/admin/suppliers/${result.supplierId}`);
+  redirect('/admin/suppliers');
 }
 
 export async function reviewSupplierAction(

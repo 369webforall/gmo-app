@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">Synthetic Pretoria plumbing test profile illustration</title>
+  <desc id="description">A generic illustrated pipe, wrench, and water-drop graphic labeled as synthetic test content.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102c3a"/>
+      <stop offset="1" stop-color="#20596a"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ce5e4"/>
+      <stop offset="1" stop-color="#36b8c5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" rx="48" fill="url(#background)"/>
+  <circle cx="920" cy="170" r="220" fill="#ffffff" opacity=".045"/>
+  <circle cx="1030" cy="670" r="310" fill="#ffffff" opacity=".035"/>
+  <path d="M740 175h150a42 42 0 0 1 42 42v92" fill="none" stroke="#f0bd68" stroke-linecap="round" stroke-width="42"/>
+  <path d="M932 309v150a42 42 0 0 1-42 42h-90" fill="none" stroke="#f0bd68" stroke-linecap="round" stroke-width="42"/>
+  <path d="M825 470h-68" fill="none" stroke="#f0bd68" stroke-linecap="round" stroke-width="42"/>
+  <circle cx="742" cy="470" r="32" fill="#ffe1a3"/>
+  <path d="M738 525c0-45 38-83 38-83s38 38 38 83a38 38 0 1 1-76 0Z" fill="url(#water)"/>
+  <path d="M170 485 314 341l80 80-144 144-80 17 17-97Z" fill="#f3f6ee"/>
+  <path d="m296 359 39-39a42 42 0 0 1 59 0l38 38a42 42 0 0 1 0 59l-39 39-97-97Z" fill="#e8ad55"/>
+  <path d="m244 445 80 80M216 473l80 80" stroke="#b5c7c7" stroke-width="16" stroke-linecap="round"/>
+  <path d="M150 602h490" stroke="#8ce5e4" stroke-linecap="round" stroke-width="8" opacity=".55"/>
+  <text x="150" y="650" fill="#f8f6ed" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="5">SYNTHETIC TEST PROFILE</text>
+  <text x="150" y="710" fill="#c1d9d9" font-family="Arial, Helvetica, sans-serif" font-size="22" letter-spacing="3">PRETORIA · PLUMBING</text>
+</svg>

@@ -5,8 +5,12 @@ import { AdminGate } from '@/components/admin/auth-gate';
 import { PageSkeleton } from '@/components/shared/page-skeleton';
 import { listAdminSuppliers } from '@/server/admin/suppliers';
 import { SupplierStatusBadge } from './status-badge';
+import { SupplierArchiveForm } from './supplier-archive-form';
 
-type SearchParams = Promise<{ page?: string | string[] }>;
+type SearchParams = Promise<{
+  page?: string | string[];
+  archived?: string | string[];
+}>;
 
 export default function SuppliersPage({
   searchParams
@@ -29,7 +33,11 @@ async function SupplierRegister({
 }) {
   await connection();
   const params = await searchParams;
-  const result = await listAdminSuppliers(parsePage(first(params.page)));
+  const showArchived = first(params.archived) === '1';
+  const result = await listAdminSuppliers(
+    parsePage(first(params.page)),
+    showArchived
+  );
 
   return (
     <main className='flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8'>
@@ -51,10 +59,43 @@ async function SupplierRegister({
         </Link>
       </header>
 
+      <nav aria-label='Supplier record status' className='flex gap-4 text-sm'>
+        <Link
+          href='/admin/suppliers'
+          aria-current={showArchived ? undefined : 'page'}
+          className={
+            showArchived
+              ? 'text-muted-foreground hover:text-foreground'
+              : 'text-primary font-medium'
+          }
+        >
+          Active records
+        </Link>
+        <Link
+          href='/admin/suppliers?archived=1'
+          aria-current={showArchived ? 'page' : undefined}
+          className={
+            showArchived
+              ? 'text-primary font-medium'
+              : 'text-muted-foreground hover:text-foreground'
+          }
+        >
+          Archived records
+        </Link>
+      </nav>
+
+      {showArchived && (
+        <p className='text-muted-foreground text-sm'>
+          Restored suppliers return as private drafts and require a fresh review
+          before public visibility.
+        </p>
+      )}
+
       <section className='border-border bg-card overflow-hidden rounded-2xl border'>
         <div className='border-border flex items-center justify-between border-b px-5 py-4'>
           <h2 className='font-medium'>
-            {result.total} {result.total === 1 ? 'supplier' : 'suppliers'}
+            {result.total}{' '}
+            {result.total === 1 ? 'supplier record' : 'supplier records'}
           </h2>
           <p className='text-muted-foreground text-sm'>
             Page {result.page} of {result.pageCount}
@@ -63,7 +104,9 @@ async function SupplierRegister({
 
         {result.suppliers.length === 0 ? (
           <p className='text-muted-foreground px-5 py-12 text-center text-sm'>
-            No supplier records yet.
+            {showArchived
+              ? 'No archived supplier records.'
+              : 'No supplier records yet.'}
           </p>
         ) : (
           <div className='overflow-x-auto'>
@@ -113,18 +156,35 @@ async function SupplierRegister({
                         .join(', ') || 'None'}
                     </td>
                     <td className='px-5 py-4'>
-                      <SupplierStatusBadge status={supplier.status} />
+                      {showArchived ? (
+                        <span className='bg-muted text-muted-foreground inline-flex rounded-full px-2.5 py-1 text-xs font-medium'>
+                          Archived
+                        </span>
+                      ) : (
+                        <SupplierStatusBadge status={supplier.status} />
+                      )}
                     </td>
                     <td className='px-5 py-4'>
-                      {supplier.isVerified ? 'Verified' : 'Not verified'}
+                      {showArchived
+                        ? 'Cleared on restore'
+                        : supplier.isVerified
+                          ? 'Verified'
+                          : 'Not verified'}
                     </td>
                     <td className='px-5 py-4 text-right'>
-                      <Link
-                        href={`/admin/suppliers/${supplier.id}`}
-                        className='text-primary font-medium hover:underline'
-                      >
-                        Manage
-                      </Link>
+                      {showArchived ? (
+                        <SupplierArchiveForm
+                          supplierId={supplier.id}
+                          mode='restore'
+                        />
+                      ) : (
+                        <Link
+                          href={`/admin/suppliers/${supplier.id}`}
+                          className='text-primary font-medium hover:underline'
+                        >
+                          Manage
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -140,7 +200,7 @@ async function SupplierRegister({
           >
             {result.page > 1 ? (
               <Link
-                href={`/admin/suppliers?page=${result.page - 1}`}
+                href={`/admin/suppliers?page=${result.page - 1}${showArchived ? '&archived=1' : ''}`}
                 className='text-primary text-sm font-medium hover:underline'
               >
                 Previous
@@ -150,7 +210,7 @@ async function SupplierRegister({
             )}
             {result.page < result.pageCount ? (
               <Link
-                href={`/admin/suppliers?page=${result.page + 1}`}
+                href={`/admin/suppliers?page=${result.page + 1}${showArchived ? '&archived=1' : ''}`}
                 className='text-primary text-sm font-medium hover:underline'
               >
                 Next

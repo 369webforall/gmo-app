@@ -130,6 +130,18 @@ export async function listPublicSuppliers({
           where: { isActive: true },
           select: { id: true, name: true, description: true },
           orderBy: { sortOrder: 'asc' }
+        },
+        mediaAssets: {
+          where: {
+            status: 'READY',
+            purpose: { in: ['COVER', 'LOGO'] }
+          },
+          select: {
+            id: true,
+            purpose: true,
+            altText: true
+          },
+          orderBy: { createdAt: 'asc' }
         }
       },
       orderBy: [{ businessName: 'asc' }, { id: 'asc' }],

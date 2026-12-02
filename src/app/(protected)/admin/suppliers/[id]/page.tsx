@@ -13,6 +13,7 @@ import {
 import { SupplierForm } from '../supplier-form';
 import { SupplierReviewForm } from '../supplier-review-form';
 import { SupplierOwnerLinkForm } from '../supplier-owner-link-form';
+import { SupplierArchiveForm } from '../supplier-archive-form';
 import { SupplierStatusBadge } from '../status-badge';
 import { SupplierMediaReview } from './media-review';
 
@@ -170,6 +171,16 @@ async function SupplierDetail({ params }: { params: RouteParams }) {
             ) : (
               <SupplierOwnerLinkForm supplierId={supplier.id} />
             )}
+          </section>
+
+          <section className='border-border bg-card rounded-2xl border p-5 sm:p-6'>
+            <h2 className='text-lg font-semibold'>Archive supplier</h2>
+            <p className='text-muted-foreground mt-1 mb-5 text-sm'>
+              Archiving removes this supplier from active and public use while
+              preserving its history. Restoring it will create a private draft
+              that needs a fresh review.
+            </p>
+            <SupplierArchiveForm supplierId={supplier.id} mode='archive' />
           </section>
 
           <section className='border-border bg-card rounded-2xl border p-5 sm:p-6'>

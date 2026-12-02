@@ -109,6 +109,8 @@ function actionLabel(action: AdminAuditAction) {
     SUPPLIER_CREATED: 'Supplier created',
     SUPPLIER_PROFILE_UPDATED: 'Supplier profile updated',
     SUPPLIER_REVIEWED: 'Supplier reviewed',
+    SUPPLIER_ARCHIVED: 'Supplier archived',
+    SUPPLIER_RESTORED: 'Supplier restored',
     SUPPLIER_ACCOUNT_LINKED: 'Supplier account linked',
     SUPPLIER_MEDIA_REVIEWED: 'Supplier media reviewed',
     ENQUIRY_CONTACT_VERIFIED: 'Customer contact verified',
@@ -138,6 +140,10 @@ function formatDetails(
       return `${readNumber(details, 'categoriesAdded')} categories and ${readNumber(details, 'categoriesRemoved')} removed; ${readNumber(details, 'serviceAreasAdded')} areas added and ${readNumber(details, 'serviceAreasRemoved')} removed`;
     case 'SUPPLIER_REVIEWED':
       return `${readText(details, 'fromStatus')} → ${readText(details, 'toStatus')}; verified ${readBoolean(details, 'fromVerified')} → ${readBoolean(details, 'toVerified')}`;
+    case 'SUPPLIER_ARCHIVED':
+      return `Reason: ${readReason(details)}`;
+    case 'SUPPLIER_RESTORED':
+      return `Restored as a private draft; fresh review required. Reason: ${readReason(details)}`;
     case 'SUPPLIER_ACCOUNT_LINKED':
       return 'Existing email-verified user account linked';
     case 'SUPPLIER_MEDIA_REVIEWED':
@@ -168,6 +174,11 @@ function isJsonObject(
 function readText(details: Record<string, unknown>, key: string) {
   const value = details[key];
   return typeof value === 'string' ? value.replaceAll('_', ' ').toLowerCase() : '—';
+}
+
+function readReason(details: Record<string, unknown>) {
+  const reason = details.reason;
+  return typeof reason === 'string' ? reason : 'Not recorded';
 }
 
 function readNumber(details: Record<string, unknown>, key: string) {
