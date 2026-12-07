@@ -6,10 +6,7 @@ import { ArrowRight, BadgeCheck, Check, MapPin, Store } from 'lucide-react';
 import { ContactForm } from '@/components/landing/contact-form';
 import { BlogPostCard } from '@/components/blog/blog-post-card';
 import { isPilotIntakeEnabled } from '@/lib/pilot-readiness';
-import {
-  countPublicSuppliers,
-  listPublicSuppliers
-} from '@/server/public-suppliers';
+import { listPublicSuppliers } from '@/server/public-suppliers';
 import { listPublishedBlogPosts } from '@/server/blog';
 
 const contactEmail = 'info@growmeonline.co.za';
@@ -156,7 +153,9 @@ function BothSidesSection() {
   const customerBenefits = [
     'Every supplier is verified by our team',
     'Browse by category and location',
-    'Send an enquiry in under a minute'
+    pilotIntakeEnabled
+      ? 'Send an enquiry when you are ready'
+      : 'Enquiries are opening soon'
   ];
   const supplierBenefits = [
     'Your first 5 qualified leads are free',
@@ -175,15 +174,15 @@ function BothSidesSection() {
             Whether you need a supplier or want more customers, start here
           </h2>
           <p className='mt-4 text-base leading-7 text-[#62748e]'>
-            GrowMeOnline brings verified local businesses and ready-to-buy
-            customers together — no fuss, no middleman.
+            GrowMeOnline helps customers find reviewed local businesses. The
+            team reviews requests before making an introduction.
           </p>
         </div>
         <div className='mt-10 grid gap-5 lg:grid-cols-2'>
           <AudienceCard
             eyebrow='Looking for a supplier?'
             title='Find the right supplier, fast'
-            description='Browse verified local suppliers and service providers, compare profiles, and send one enquiry — no cold-calling.'
+            description='Browse reviewed local suppliers and service providers, compare profiles, and choose the next step that works for you.'
             benefits={customerBenefits}
             primaryLabel='Browse suppliers'
             primaryHref='/suppliers'
@@ -206,15 +205,15 @@ function BothSidesSection() {
             Looking for plumbing, electrical, or handyman help?
           </p>
           <p className='mt-2 text-sm leading-6 text-[#62748e]'>
-            Request non-emergency home repairs in Johannesburg or Pretoria.
-            Requests are reviewed during staffed hours; we do not perform the
-            work or guarantee a supplier, appointment, or outcome.
+            {pilotIntakeEnabled
+              ? 'Request non-emergency home repairs in Johannesburg or Pretoria. Requests are reviewed during staffed hours.'
+              : 'Enquiry intake is currently closed while we prepare supplier coverage and staffed review capacity.'}
           </p>
           <Link
             href='/request'
             className='mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#135858] hover:underline'
           >
-            {pilotIntakeEnabled ? 'Make a request' : 'Check availability'}
+            {pilotIntakeEnabled ? 'Make a request' : 'See enquiry status'}
             <ArrowRight aria-hidden='true' className='size-4' />
           </Link>
         </div>
@@ -451,13 +450,10 @@ function AboutStatsFallback() {
   );
 }
 
-async function AboutStats() {
-  await connection();
-  const supplierCount = await countPublicSuppliers();
-
+function AboutStats() {
   return (
     <div className='grid grid-cols-3 gap-3 sm:gap-4'>
-      <StatCard value={supplierCount.toLocaleString('en-ZA')} label='Verified suppliers' />
+      <StatCard value='Each' label='Profile reviewed before public listing' />
       <StatCard value='5' label='Free qualified leads for new suppliers' />
       <StatCard value='0%' label='Commission on jobs' />
     </div>

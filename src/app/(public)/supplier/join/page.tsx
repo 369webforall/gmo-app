@@ -5,7 +5,7 @@ import { SignupForm } from '@/app/(auth)/signup/signup-form';
 import { RedirectIfAuthenticated } from '@/components/shared/redirect-if-authenticated';
 
 export const metadata: Metadata = {
-  title: 'List your business | GrowMeOnline',
+  title: 'List your business',
   description:
     'Create a supplier account, submit your business profile for review, and get a public GrowMeOnline page after approval.'
 };

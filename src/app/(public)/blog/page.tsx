@@ -11,7 +11,7 @@ import {
 import { listPublishedBlogPosts } from '@/server/blog';
 
 export const metadata: Metadata = {
-  title: 'The GrowMeOnline Blog',
+  title: 'Blog',
   description:
     'Practical advice for growing your business and finding suppliers you can trust.',
   alternates: { canonical: '/blog' }

@@ -315,7 +315,7 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
               href='/signup'
               className='mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#62748e] hover:text-[#135858]'
             >
-              Create a client account to manage your profile and enquiries
+              Create a customer account to track your enquiries
               <ArrowRight aria-hidden='true' className='size-3.5' />
             </Link>
           </div>

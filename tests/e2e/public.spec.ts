@@ -18,7 +18,7 @@ test('homepage renders the primary enquiry journey', async ({ page }) => {
     '/blog/get-more-enquiries-local-service-provider'
   );
   const requestLink = page.getByRole('link', {
-    name: 'Check availability'
+    name: 'See enquiry status'
   });
   await expect(requestLink).toHaveAttribute('href', '/request');
   const signInLink = page.getByRole('link', { name: 'Sign in' });
@@ -30,7 +30,7 @@ test('homepage renders the primary enquiry journey', async ({ page }) => {
     page.getByRole('link', { name: 'List My Business' }).first()
   ).toHaveAttribute('href', '/supplier/join');
   const clientRegistrationLink = page.getByRole('link', {
-    name: /Create a client account/
+    name: /Create a customer account/
   });
   await expect(clientRegistrationLink).toBeVisible();
   await expect(clientRegistrationLink).toHaveAttribute('href', '/signup');
@@ -48,6 +48,7 @@ test('homepage navigation stays visible while scrolling', async ({ page }) => {
 
 test('blog archive and imported article render locally', async ({ page }) => {
   await page.goto('/blog');
+  await expect(page).toHaveTitle('Blog | GrowMeOnline');
 
   await expect(
     page.getByRole('heading', { name: 'The GrowMeOnline Blog', level: 1 })
@@ -71,6 +72,7 @@ test('blog archive and imported article render locally', async ({ page }) => {
   await expect(page).toHaveTitle(
     /How to get more enquiries as a local service provider/
   );
+  await expect(page).not.toHaveTitle(/GrowMeOnline Blog/);
   await expect(
     page.getByRole('heading', {
       name: 'Start with the customer’s question',
@@ -96,13 +98,16 @@ test('blog archive and imported article render locally', async ({ page }) => {
 
   const sitemapResponse = await page.request.get('/sitemap.xml');
   expect(sitemapResponse.ok()).toBeTruthy();
-  await expect(sitemapResponse.text()).resolves.toContain(
+  const sitemap = await sitemapResponse.text();
+  expect(sitemap).not.toMatch(/https?:\/\/[^/]+\/\//);
+  expect(sitemap).toContain(
     '/blog/get-more-enquiries-local-service-provider'
   );
 });
 
 test('suppliers can find the verified registration path', async ({ page }) => {
   await page.goto('/supplier/join');
+  await expect(page).toHaveTitle('List your business | GrowMeOnline');
 
   await expect(
     page.getByRole('heading', { name: 'Create your supplier profile' })
@@ -124,12 +129,13 @@ test('client registration explains verification and collects account details', a
   page
 }) => {
   await page.goto('/signup');
+  await expect(page).toHaveTitle('Create your account | GrowMeOnline');
 
   await expect(
     page.getByRole('heading', { name: 'Create your account' })
   ).toBeVisible();
   await expect(
-    page.getByText(/manage your client profile and enquiries/i)
+    page.getByText(/manage your details and track enquiries/i)
   ).toBeVisible();
   await expect(page.getByLabel('First Name')).toBeVisible();
   await expect(page.getByLabel('Last Name')).toBeVisible();
@@ -138,6 +144,9 @@ test('client registration explains verification and collects account details', a
   await expect(
     page.getByRole('button', { name: 'Create Account' })
   ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'List your business' })
+  ).toHaveAttribute('href', '/supplier/join');
 });
 
 test('pilot request form remains closed by default', async ({ page }) => {
@@ -145,6 +154,40 @@ test('pilot request form remains closed by default', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Enquiry intake is temporarily closed.' })
   ).toBeVisible();
+});
+
+test('closed supplier requests retain profile context and offer next steps', async ({
+  page
+}) => {
+  await page.goto('/suppliers');
+  const cards = page.locator('article');
+  test.skip((await cards.count()) === 0, 'No public suppliers are available');
+
+  const profileLink = cards.first().getByRole('link');
+  const profileHref = await profileLink.getAttribute('href');
+  if (!profileHref) {
+    throw new Error('Public supplier card is missing its profile link');
+  }
+  await page.goto(profileHref);
+
+  const businessName = await page.getByRole('heading', { level: 1 }).innerText();
+  const requestLink = page
+    .getByRole('link', { name: 'View enquiry options' })
+    .first();
+  await expect(requestLink).toHaveAttribute('href', /^\/request\?supplier=/);
+  await requestLink.click();
+
+  await expect(
+    page.getByRole('heading', {
+      name: `Enquiries to ${businessName} open soon.`
+    })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: `Back to ${businessName}` })
+  ).toHaveAttribute('href', profileHref);
+  await expect(
+    page.getByRole('link', { name: 'Browse suppliers' })
+  ).toHaveAttribute('href', '/suppliers');
 });
 
 test('supplier directory renders safely', async ({ page }) => {
@@ -173,6 +216,13 @@ test('supplier directory renders safely', async ({ page }) => {
   const profileLink = cards.first().getByRole('link');
   await expect(profileLink).toHaveAttribute('href', /^\/b\/[^/]+$/);
   await expect(profileLink).toHaveAccessibleName(/.+/);
+});
+
+test('out-of-range supplier page redirects to the last available page', async ({
+  page
+}) => {
+  await page.goto('/suppliers?page=999999');
+  await expect(page).not.toHaveURL(/page=999999/);
 });
 
 test('supplier filters show context and can be removed', async ({ page }) => {

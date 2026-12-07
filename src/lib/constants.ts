@@ -3,10 +3,11 @@ export const SITE_TAGLINE =
   'Find reliable suppliers with confidence, or showcase your business and receive qualified customer enquiries. All on one trusted platform.';
 // Resolved at build time. BETTER_AUTH_URL is already required, so it backs up
 // NEXT_PUBLIC_BASE_URL and a fresh deploy gets correct OG/sitemap/robots URLs.
-export const SITE_URL =
+const configuredSiteUrl =
   process.env.NEXT_PUBLIC_BASE_URL ??
   process.env.BETTER_AUTH_URL ??
   'http://localhost:3000';
+export const SITE_URL = configuredSiteUrl.replace(/\/+$/, '');
 
 export const GITHUB_URL =
   'https://github.com/laguillo/nextjs-better-auth-prisma-template';

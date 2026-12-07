@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense, type ReactNode } from 'react';
 import { connection } from 'next/server';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -145,6 +146,15 @@ async function SupplierDirectory({
     listPublicSupplierCities(),
     listPublicSuppliers({ categorySlug, citySlug, page: currentPage })
   ]);
+  if (currentPage > result.pageCount) {
+    redirect(
+      buildHref({
+        category: categorySlug,
+        city: citySlug,
+        page: result.pageCount
+      })
+    );
+  }
   const activeCategory = categories.find(
     (category) => category.slug === categorySlug
   );

@@ -26,12 +26,13 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: 'Article not found | GrowMeOnline Blog',
+      title: 'Article not found',
       robots: { index: false, follow: true }
     };
   }
 
-  const title = post.seoTitle ?? `${post.title} | GrowMeOnline Blog`;
+  const title =
+    post.seoTitle?.replace(/\s*\|\s*GrowMeOnline(?: Blog)?$/, '') ?? post.title;
   const description = post.seoDescription ?? post.excerpt;
   const canonical = `${SITE_URL}/blog/${post.slug}`;
 

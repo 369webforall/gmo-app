@@ -52,7 +52,7 @@ export function SignupForm({
   className,
   callbackURL = '/dashboard/client',
   heading = 'Create your account',
-  introduction = 'Create an account to manage your client profile and enquiries. After verifying your email, you can add your contact details.',
+  introduction = 'Create a customer account to manage your details and track enquiries. After verifying your email, you can add your contact details.',
   verificationMessage = 'Verify your email to continue to your client profile.',
   ...props
 }: SignupFormProps) {

@@ -4,9 +4,10 @@ import { connection } from 'next/server';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, BadgeCheck, MapPin } from 'lucide-react';
+import { ArrowRight, BadgeCheck, MapPin, Store } from 'lucide-react';
 import { getPublicSupplier, getPublicSupplierForLegacySlug } from '@/server/public-suppliers';
 import { SITE_URL } from '@/lib/constants';
+import { isPilotIntakeEnabled } from '@/lib/pilot-readiness';
 
 type RouteParams = Promise<{ slug: string }>;
 
@@ -91,6 +92,13 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
   );
 
   const hasCover = Boolean(cover);
+  const pilotIntakeEnabled = isPilotIntakeEnabled();
+  const initials = supplier.businessName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase();
   const requestUrl = `/request?supplier=${encodeURIComponent(supplier.slug)}`;
 
   return (
@@ -160,34 +168,13 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
             </div>
           )}
           {!hasCover && (
-            <>
-              <div
-                aria-hidden='true'
-                className='absolute -top-20 -right-12 -z-10 size-72 rounded-full bg-[#b9ddd2]/60 blur-3xl'
-              />
-              <figure className='absolute top-1/2 right-7 hidden w-[38%] -translate-y-1/2 rounded-3xl border border-white/80 bg-white/80 p-2 shadow-[0_18px_40px_rgba(16,54,49,0.12)] lg:block'>
-                <div className='relative aspect-[1.9] overflow-hidden rounded-2xl'>
-                  <Image
-                    src='/growmeonline-marketplace-illustration.png'
-                    alt='Illustration of customers and local businesses connecting through GrowMeOnline'
-                    fill
-                    loading='eager'
-                    sizes='(max-width: 1280px) 38vw, 440px'
-                    className='object-cover'
-                  />
-                </div>
-                <figcaption className='px-2 pt-2 text-center text-[11px] leading-4 text-[#627873]'>
-                  GrowMeOnline marketplace illustration
-                </figcaption>
-              </figure>
-            </>
+            <div
+              aria-hidden='true'
+              className='absolute -top-20 -right-12 -z-10 size-72 rounded-full bg-[#b9ddd2]/60 blur-3xl'
+            />
           )}
 
-          <div
-            className={`relative ${
-              hasCover ? 'max-w-4xl' : 'max-w-4xl lg:max-w-[58%]'
-            }`}
-          >
+          <div className='relative max-w-4xl'>
             <p
               className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide uppercase ${
                 hasCover
@@ -210,6 +197,14 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
                     className='size-full object-contain'
                   />
                 </div>
+              )}
+              {!logo && (
+                <span
+                  aria-hidden='true'
+                  className='grid size-[76px] shrink-0 place-items-center rounded-2xl border border-white/80 bg-white/90 text-xl font-bold tracking-tight text-[#135858] shadow-lg sm:size-24 sm:rounded-3xl sm:text-2xl'
+                >
+                  {initials || <Store className='size-8' />}
+                </span>
               )}
               <div>
                 <h1
@@ -265,7 +260,9 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
                 href={requestUrl}
                 className='inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(5,35,31,0.24)] transition-colors hover:bg-[#0f4b4b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-6'
               >
-                Request this supplier
+                {pilotIntakeEnabled
+                  ? 'Request this supplier'
+                  : 'View enquiry options'}
                 <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
               {supplier.website && (
@@ -286,11 +283,6 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
           </div>
         </header>
 
-        <p className='mt-3 px-1 text-xs leading-5 text-[#627873]'>
-          GrowMeOnline reviews service requests before making an introduction.
-          A request does not guarantee availability or an appointment.
-        </p>
-
         <div className='mt-7 grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.8fr)]'>
           <div className='space-y-5'>
             {supplier.description && (
@@ -307,14 +299,14 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
               </section>
             )}
 
-            <section className='rounded-3xl border border-[#e0eae6] bg-white p-6 shadow-[0_4px_18px_rgba(16,54,49,0.04)] sm:p-8'>
-              <p className='text-xs font-bold tracking-[0.16em] text-[#38756a] uppercase'>
-                Services
-              </p>
-              <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#102b2a]'>
-                Services from {supplier.businessName}
-              </h2>
-              {supplier.offerings.length > 0 ? (
+            {supplier.offerings.length > 0 && (
+              <section className='rounded-3xl border border-[#e0eae6] bg-white p-6 shadow-[0_4px_18px_rgba(16,54,49,0.04)] sm:p-8'>
+                <p className='text-xs font-bold tracking-[0.16em] text-[#38756a] uppercase'>
+                  Services
+                </p>
+                <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#102b2a]'>
+                  Services from {supplier.businessName}
+                </h2>
                 <ul className='mt-5 grid gap-3 sm:grid-cols-2'>
                   {supplier.offerings.map((offering) => (
                     <li
@@ -332,20 +324,15 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className='mt-3 text-sm leading-6 text-[#627873]'>
-                  View the listed service categories above or send an enquiry
-                  to describe what you need.
-                </p>
-              )}
-              <Link
-                href={requestUrl}
-                className='mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#135858] hover:underline'
-              >
-                Ask about a service
-                <ArrowRight aria-hidden='true' className='size-4' />
-              </Link>
-            </section>
+                <Link
+                  href={requestUrl}
+                  className='mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#135858] hover:underline'
+                >
+                  Ask about a service
+                  <ArrowRight aria-hidden='true' className='size-4' />
+                </Link>
+              </section>
+            )}
           </div>
 
           <aside className='space-y-5'>
@@ -382,14 +369,20 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
                 Interested in this business?
               </h2>
               <p className='mt-2 text-sm leading-6 text-[#627873]'>
-                Send a request through GrowMeOnline. The team reviews it before
-                any introduction.
+                {pilotIntakeEnabled
+                  ? 'Send a request through GrowMeOnline. The team reviews it before any introduction.'
+                  : 'Enquiry intake is currently closed while the pilot prepares supplier coverage and staffed review capacity.'}
+              </p>
+              <p className='mt-3 text-xs leading-5 text-[#71837f]'>
+                A request does not guarantee availability or an appointment.
               </p>
               <Link
                 href={requestUrl}
                 className='mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#135858] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0f4b4b]'
               >
-                Request this supplier
+                {pilotIntakeEnabled
+                  ? 'Request this supplier'
+                  : 'View enquiry options'}
                 <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
 

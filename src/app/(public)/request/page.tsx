@@ -32,13 +32,6 @@ export default function RequestPage({
         className='pointer-events-none absolute -top-48 right-[-10rem] -z-10 size-[34rem] rounded-full bg-[#d8ece6] opacity-80 blur-3xl'
       />
       <div className='mx-auto w-full max-w-3xl'>
-        <Link
-          href='/'
-          className='inline-flex items-center gap-2 text-sm font-semibold text-[#135858] transition-colors hover:text-[#0f4b4b]'
-        >
-          <span aria-hidden='true'>←</span> GrowMeOnline
-        </Link>
-
         <header className='mt-8 rounded-[28px] border border-[#d6e7e1] bg-gradient-to-br from-[#e2f1ec] via-white/90 to-[#dcefe9] p-6 shadow-[0_12px_34px_rgba(16,54,49,0.06)] sm:rounded-[32px] sm:p-9'>
           <p className='text-sm font-bold tracking-[0.14em] text-[#135858] uppercase'>
             Home repairs and maintenance
@@ -47,72 +40,102 @@ export default function RequestPage({
             Tell us what needs doing.
           </h1>
           <p className='mt-4 max-w-2xl text-base leading-7 text-[#526b65]'>
-            We review each request before making an introduction. This pilot is
-            for non-emergency work in Johannesburg and Pretoria.
+            When requests are open, we review each one before making an
+            introduction. This pilot is for non-emergency work in Johannesburg
+            and Pretoria.
           </p>
         </header>
 
-        <div className='mt-5 rounded-[28px] border border-white bg-white p-5 shadow-[0_14px_38px_rgba(16,54,49,0.08)] sm:rounded-[32px] sm:p-8'>
-          {isPilotIntakeEnabled() ? (
-            <Suspense
-              fallback={
-                <p className='text-sm text-[#627873]' role='status'>
-                  Preparing the request form…
-                </p>
-              }
+        <Suspense
+          fallback={
+            <p
+              className='mt-5 rounded-3xl bg-white p-8 text-sm text-[#627873]'
+              role='status'
             >
-              <RequestFormWithSubmissionKey searchParams={searchParams} />
-            </Suspense>
-          ) : (
-            <section aria-live='polite' className='py-6'>
-              <p className='text-sm font-bold tracking-wide text-[#135858] uppercase'>
-                Controlled pilot
-              </p>
-              <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#102b2a]'>
-                Enquiry intake is temporarily closed.
-              </h2>
-              <p className='mt-3 leading-7 text-[#627873]'>
-                GrowMeOnline is preparing supplier coverage and staffed review
-                capacity before accepting live requests.
-              </p>
-            </section>
-          )}
-        </div>
+              Preparing the request options…
+            </p>
+          }
+        >
+          <RequestContent searchParams={searchParams} />
+        </Suspense>
       </div>
     </main>
   );
 }
 
-async function RequestFormWithSubmissionKey({
+async function RequestContent({
   searchParams
 }: {
-  searchParams: Promise<{
-    utm_source?: string;
-    utm_medium?: string;
-    utm_campaign?: string;
-    supplier?: string;
-  }>;
+  searchParams: SearchParams;
 }) {
   await connection();
   const params = await searchParams;
+  const targetSupplier = params.supplier
+    ? await getPublicSupplier(params.supplier)
+    : null;
   const attribution = {
     utmSource: params.utm_source,
     utmMedium: params.utm_medium,
     utmCampaign: params.utm_campaign
   };
-  const targetSupplier = params.supplier
-    ? await getPublicSupplier(params.supplier)
-    : null;
 
   return (
-    <RequestForm
-      submissionKey={randomUUID()}
-      attribution={attribution}
-      targetSupplier={
-        targetSupplier
-          ? { id: targetSupplier.id, businessName: targetSupplier.businessName }
-          : undefined
-      }
-    />
+    <>
+      <Link
+        href={targetSupplier ? `/b/${targetSupplier.slug}` : '/'}
+        className='mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#135858] transition-colors hover:text-[#0f4b4b]'
+      >
+        <span aria-hidden='true'>←</span>
+        {targetSupplier
+          ? `Back to ${targetSupplier.businessName}`
+          : 'GrowMeOnline'}
+      </Link>
+
+      <div className='mt-4 rounded-[28px] border border-white bg-white p-5 shadow-[0_14px_38px_rgba(16,54,49,0.08)] sm:rounded-[32px] sm:p-8'>
+        {isPilotIntakeEnabled() ? (
+          <RequestForm
+            submissionKey={randomUUID()}
+            attribution={attribution}
+            targetSupplier={
+              targetSupplier
+                ? {
+                    id: targetSupplier.id,
+                    businessName: targetSupplier.businessName
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <section aria-live='polite' className='py-6'>
+            <p className='text-sm font-bold tracking-wide text-[#135858] uppercase'>
+              Controlled pilot
+            </p>
+            <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#102b2a]'>
+              {targetSupplier
+                ? `Enquiries to ${targetSupplier.businessName} open soon.`
+                : 'Enquiry intake is temporarily closed.'}
+            </h2>
+            <p className='mt-3 leading-7 text-[#627873]'>
+              GrowMeOnline is preparing supplier coverage and staffed review
+              capacity before accepting live requests.
+            </p>
+            <div className='mt-6 flex flex-wrap gap-3'>
+              <Link
+                href='/suppliers'
+                className='inline-flex h-11 items-center justify-center rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0f4b4b]'
+              >
+                Browse suppliers
+              </Link>
+              <Link
+                href='/supplier/join'
+                className='inline-flex h-11 items-center justify-center rounded-xl border border-[#b9d1ca] bg-white px-5 text-sm font-semibold text-[#135858] transition-colors hover:bg-[#f5faf9]'
+              >
+                List your business free
+              </Link>
+            </div>
+          </section>
+        )}
+      </div>
+    </>
   );
 }

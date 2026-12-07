@@ -37,7 +37,7 @@ Workstreams are ordered by dependency. Independent documentation and policy work
 
 ### 0. Foundation, inventory, and safe environments
 
-**Status:** In progress
+**Status:** IN_PROGRESS
 
 1. Keep the existing Phase 0 audit and platform ADR as the historical decision record.
 2. Record current runtime/library versions, scripts, auth, database adapter, and storage/email configuration in `docs/TECH-STACK.md`.
@@ -192,3 +192,48 @@ Use the v2.6 acceptance matrix in Sections 39-40. Record implementation evidence
 - Use the homepage feature section to describe the actual marketplace and link to local published articles.
 
 **Remaining decision:** There is no admin authoring CMS. Before adding one, agree on author roles, draft review, preview, publishing/unpublishing, and media management.
+
+## 7. Public UI audit and conversion improvements
+
+**Status:** IN_PROGRESS
+**Source:** `docs/GrowMeOnline-UI-Audit-Page-by-Page-Recommendations.md` (7 December 2026)
+
+Implement the audit in priority order, while preserving the closed-intake, privacy, and supplier-eligibility safeguards above. This is a presentation and customer-journey workstream; it does not authorize live intake, email marketing, edits to live supplier records, or payment activation.
+
+### Phase 1 — Fix misleading and broken journeys
+
+1. Normalize the configured site origin so sitemap, canonical, Open Graph, and robots URLs cannot contain a doubled slash.
+2. Keep the closed-pilot state explicit and useful on `/request`; show the selected supplier when the visitor came from a profile, provide a return link, and offer directory and supplier-registration routes.
+3. Use page titles that rely on the root metadata template once. Give signup its own title and remove embedded brand suffixes from join and blog titles.
+4. Redirect a valid but out-of-range supplier-directory page to the last available page while retaining active filters.
+5. Do not collect notification email addresses or promise reopening alerts until consent wording, purpose, provider, retention, and deletion handling are approved.
+
+### Phase 2 — Strengthen supplier profiles
+
+1. Keep the business name as the profile H1 (already present); remove the shared marketplace illustration from supplier-specific headers and use approved supplier media or a business-name monogram.
+2. Hide the offerings section when no approved offerings exist.
+3. Keep the request CTA truthful when intake is closed and show the pilot limitation next to the CTA, not as a repeated hero disclaimer.
+4. Add mobile sticky enquiry controls, service/category breadcrumbs, and optional operating details only after their source fields and display rules are verified.
+
+### Phase 3 — Improve discovery and homepage clarity
+
+1. Verify directory count/card parity against the deployed database. Current code uses the same eligibility `where` for count and list, so do not change the query until a reproducible mismatch identifies another cause.
+2. Add low-supply guidance and category quick-links based on current public counts; do not imply that unavailable categories have coverage.
+3. Align home-page copy with pilot state, emphasize real benefits over a very small supplier count, and reduce duplicated content only after a content/section review.
+4. Preserve visible pricing amounts already present in the current pricing cards; do not enable billing until the commercial gates in Section 3 are resolved.
+
+### Phase 4 — Complete content and supplier-onboarding polish
+
+1. Standardize blog card dates/read times, feature the newest post, improve article reading width and list styling, and retain related-article links.
+2. Add the supplier-registration offer and visible field labels; do not invent a review SLA.
+3. Confirm privacy/terms pages are published before presenting them as legal links.
+4. Review supplier test-data quality with the product owner and only publish profiles with permission and reviewed content.
+
+### Acceptance
+
+- Sitemap and generated canonical/share URLs use one slash after the origin, including when the configured base URL ends in `/`.
+- Signup, join, and blog titles have one brand suffix at most.
+- Closed-intake visitors see truthful status, a profile-aware back link when applicable, and working next-step links; no notification data is stored.
+- Out-of-range directory pages do not render as misleading empty results.
+- Supplier profiles do not show the same generic marketplace artwork or empty offerings section.
+- Public e2e checks, lint, typecheck, and production build pass; supplier count/card parity is checked against an approved non-production dataset.
