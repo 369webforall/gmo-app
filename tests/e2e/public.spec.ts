@@ -24,16 +24,26 @@ test('homepage renders the primary enquiry journey', async ({ page }) => {
   const signInLink = page.getByRole('link', { name: 'Sign in' });
   await expect(signInLink).toHaveAttribute('href', '/login');
   await expect(
-    page.getByRole('link', { name: 'Find a Supplier' })
+    page.getByRole('link', { name: 'Browse the full directory' })
   ).toHaveAttribute('href', '/suppliers');
   await expect(
     page.getByRole('link', { name: 'List My Business' }).first()
   ).toHaveAttribute('href', '/supplier/join');
   const clientRegistrationLink = page.getByRole('link', {
-    name: 'Register as a client'
+    name: /Create a client account/
   });
   await expect(clientRegistrationLink).toBeVisible();
   await expect(clientRegistrationLink).toHaveAttribute('href', '/signup');
+});
+
+test('homepage navigation stays visible while scrolling', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('main > header');
+
+  await expect(header).toHaveCSS('position', 'sticky');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(header).toBeInViewport();
+  expect((await header.boundingBox())?.y).toBe(0);
 });
 
 test('blog archive and imported article render locally', async ({ page }) => {
@@ -140,25 +150,77 @@ test('pilot request form remains closed by default', async ({ page }) => {
 test('supplier directory renders safely', async ({ page }) => {
   await page.goto('/suppliers');
   await expect(
-    page.getByRole('heading', { name: 'Find local service providers' })
+    page.getByRole('heading', {
+      name: 'Find the right local service provider.'
+    })
   ).toBeVisible();
-  const supplierCount = page.getByText(/^\d+ eligible suppliers?$/);
+  const supplierCount = page.getByText(/^\d+ verified suppliers?$/);
   await expect(supplierCount).toBeVisible();
   const total = Number((await supplierCount.innerText()).split(' ')[0]);
   const cards = page.locator('article');
 
   if (total === 0) {
     await expect(
-      page.getByText('No eligible suppliers match these filters.')
+      page.getByRole('heading', {
+        name: 'No suppliers match this search yet'
+      })
     ).toBeVisible();
     await expect(cards).toHaveCount(0);
     return;
   }
 
   await expect(cards).toHaveCount(Math.min(total, 12));
+  const profileLink = cards.first().getByRole('link');
+  await expect(profileLink).toHaveAttribute('href', /^\/b\/[^/]+$/);
+  await expect(profileLink).toHaveAccessibleName(/.+/);
+});
+
+test('supplier filters show context and can be removed', async ({ page }) => {
+  await page.goto('/suppliers');
+
+  const categoryOption = page.getByLabel('Service').locator('option').nth(1);
+  const cityOption = page.getByLabel('Area').locator('option').nth(1);
+  const category = await categoryOption.getAttribute('value');
+  const categoryName = await categoryOption.innerText();
+  const city = await cityOption.getAttribute('value');
+  const cityName = (await cityOption.innerText()).split(',')[0];
+
+  test.skip(!category || !city, 'No supplier filters are available');
+
+  await page.goto(`/suppliers?category=${category}&city=${city}`);
   await expect(
-    cards.first().getByRole('link', { name: 'View profile' })
-  ).toHaveAttribute('href', /^\/b\/[^/]+$/);
+    page.getByRole('heading', {
+      name: `${categoryName} in ${cityName}`,
+      level: 2
+    })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: `Remove filter ${categoryName}` })
+  ).toHaveAttribute('href', `/suppliers?city=${city}`);
+  await expect(
+    page.getByRole('link', { name: `Remove filter ${cityName}` })
+  ).toHaveAttribute('href', `/suppliers?category=${category}`);
+  await expect(page.getByRole('link', { name: 'Clear all' })).toHaveAttribute(
+    'href',
+    '/suppliers'
+  );
+});
+
+test('supplier directory navigation stays fixed while browsing', async ({
+  page
+}) => {
+  await page.goto('/suppliers');
+  const navigation = page.getByRole('navigation', {
+    name: 'Supplier directory navigation'
+  });
+  const filters = page.locator('form[action="/suppliers"]');
+
+  await expect(navigation).toHaveCSS('position', 'fixed');
+  await expect(filters).toHaveCSS('position', 'sticky');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(navigation).toBeInViewport();
+  expect((await navigation.boundingBox())?.y).toBe(0);
+  expect((await filters.boundingBox())?.y).toBe(80);
 });
 
 test('protected supplier preview redirects anonymous users', async ({

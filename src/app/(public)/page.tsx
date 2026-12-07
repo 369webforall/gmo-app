@@ -87,11 +87,11 @@ type SearchParams = Promise<{
 
 export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className='min-h-screen overflow-hidden bg-white text-[#090f24]'>
+    <main className='min-h-screen overflow-x-clip bg-white text-[#090f24]'>
       <Suspense fallback={null}>
         <LandingViewTracker searchParams={searchParams} />
       </Suspense>
-      <header className='border-b border-[#edf0f4] bg-white px-5 sm:px-8'>
+      <header className='sticky top-0 z-50 border-b border-[#edf0f4] bg-white/95 px-5 shadow-[0_1px_10px_rgba(9,15,36,0.04)] backdrop-blur-md sm:px-8'>
         <nav
           aria-label='Main navigation'
           className='mx-auto grid max-w-[1100px] grid-cols-[1fr_auto] items-center py-3 xl:grid-cols-[1fr_auto_1fr]'
@@ -348,7 +348,7 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
 
       <section
         id='how-it-works'
-        className='bg-white px-5 py-20 sm:px-8 sm:py-24'
+        className='scroll-mt-24 bg-white px-5 py-20 sm:px-8 sm:py-24'
       >
         <div className='mx-auto max-w-[1368px]'>
           <div className='mx-auto max-w-[780px] text-center'>

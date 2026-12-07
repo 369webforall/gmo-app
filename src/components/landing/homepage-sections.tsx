@@ -32,7 +32,7 @@ export function HomepageSections() {
 
 function FeaturedSuppliersSection() {
   return (
-    <section className='bg-white px-5 py-16 sm:px-8 sm:py-20'>
+    <section className='bg-white px-5 py-16 scroll-mt-24 sm:px-8 sm:py-20'>
       <div className='mx-auto max-w-[1368px]'>
         <div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-end'>
           <div>
@@ -165,7 +165,7 @@ function BothSidesSection() {
   ];
 
   return (
-    <section className='bg-[#f7f9fa] px-5 py-16 sm:px-8 sm:py-20'>
+    <section className='scroll-mt-24 bg-[#f7f9fa] px-5 py-16 sm:px-8 sm:py-20'>
       <div className='mx-auto max-w-[1200px]'>
         <div className='mx-auto max-w-[760px] text-center'>
           <p className='text-sm font-semibold tracking-wide text-[#135858] uppercase'>
@@ -296,7 +296,10 @@ function PricingSection() {
   ];
 
   return (
-    <section id='pricing' className='bg-white px-5 py-16 sm:px-8 sm:py-20'>
+    <section
+      id='pricing'
+      className='scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-20'
+    >
       <div className='mx-auto max-w-[1200px]'>
         <div className='mx-auto max-w-[760px] text-center'>
           <p className='text-sm font-semibold tracking-wide text-[#135858] uppercase'>
@@ -392,7 +395,10 @@ function PricingSection() {
 
 function AboutSection() {
   return (
-    <section id='about' className='bg-white px-5 py-16 sm:px-8 sm:py-20'>
+    <section
+      id='about'
+      className='scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-20'
+    >
       <div className='mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center'>
         <div>
           <p className='text-sm font-semibold tracking-wide text-[#135858] uppercase'>
@@ -473,7 +479,10 @@ function StatCard({ value, label }: { value: string; label: string }) {
 
 function BlogSection() {
   return (
-    <section id='blog' className='bg-[#f7f9fa] px-5 py-16 sm:px-8 sm:py-20'>
+    <section
+      id='blog'
+      className='scroll-mt-24 bg-[#f7f9fa] px-5 py-16 sm:px-8 sm:py-20'
+    >
       <div className='mx-auto max-w-[1200px]'>
         <div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-end'>
           <div>
