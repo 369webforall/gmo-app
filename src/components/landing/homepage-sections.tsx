@@ -37,7 +37,7 @@ function FeaturedSuppliersSection() {
               Featured Suppliers
             </p>
             <h2 className='mt-2 text-3xl font-bold tracking-tight text-[#090f24] sm:text-4xl'>
-              Trusted by customers across the country
+              Reviewed suppliers for the Johannesburg and Pretoria pilot
             </h2>
           </div>
           <Link
@@ -123,7 +123,7 @@ async function FeaturedSupplierCards() {
               </span>
               <span className='inline-flex items-center gap-1 rounded-full bg-[#eef8f1] px-2.5 py-1 text-xs font-semibold text-[#187348]'>
                 <BadgeCheck aria-hidden='true' className='size-3.5' />
-                Verified
+                Reviewed
               </span>
             </div>
             <h3 className='mt-4 line-clamp-2 text-base font-semibold text-[#090f24]'>
@@ -151,7 +151,7 @@ async function FeaturedSupplierCards() {
 function BothSidesSection() {
   const pilotIntakeEnabled = isPilotIntakeEnabled();
   const customerBenefits = [
-    'Every supplier is verified by our team',
+    'Every supplier is reviewed by our team',
     'Browse by category and location',
     pilotIntakeEnabled
       ? 'Send an enquiry when you are ready'
@@ -159,7 +159,7 @@ function BothSidesSection() {
   ];
   const supplierBenefits = [
     'Your first 5 qualified leads are free',
-    'A trusted, verified public profile',
+    'A reviewed public supplier profile',
     'Manage enquiries from one dashboard'
   ];
 
@@ -192,7 +192,7 @@ function BothSidesSection() {
           <AudienceCard
             eyebrow='Own a business?'
             title='Get found by customers who are ready to buy'
-            description='Create a free profile, get verified, and receive qualified customer enquiries in your dashboard.'
+            description='Create a free profile, get reviewed, and receive qualified customer enquiries in your dashboard.'
             benefits={supplierBenefits}
             primaryLabel='List my business'
             primaryHref='/supplier/join'
@@ -218,7 +218,7 @@ function BothSidesSection() {
           </Link>
         </div>
         <p className='mt-7 text-center text-sm text-[#62748e]'>
-          Join verified suppliers already growing with GrowMeOnline.
+          Join reviewed suppliers growing with GrowMeOnline.
         </p>
       </div>
     </section>
@@ -285,108 +285,30 @@ function AudienceCard({
 }
 
 function PricingSection() {
-  const pricingBenefits = [
-    'Verified business listing on GrowMeOnline',
-    'Business profile with logo and up to 6 photos',
-    'Customer enquiries via WhatsApp and in-app messaging',
-    'Supplier dashboard with enquiry tracking',
-    'Listed in category browsing and search',
-    'Verified badge shown to customers'
-  ];
-
   return (
     <section
       id='pricing'
       className='scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-20'
     >
-      <div className='mx-auto max-w-[1200px]'>
-        <div className='mx-auto max-w-[760px] text-center'>
+      <div className='mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 rounded-3xl border border-[#dce9e7] bg-[#f7fbf9] p-6 sm:p-8 lg:flex-row lg:items-center'>
+        <div>
           <p className='text-sm font-semibold tracking-wide text-[#135858] uppercase'>
-            Pricing
+            Supplier pricing
           </p>
-          <h2 className='mt-3 text-3xl leading-tight font-bold tracking-tight text-[#090f24] text-balance sm:text-4xl'>
+          <h2 className='mt-2 text-2xl leading-tight font-bold tracking-tight text-[#090f24] text-balance sm:text-3xl'>
             Your first 5 enquiries are free
           </h2>
-          <p className='mx-auto mt-4 max-w-[680px] text-sm leading-6 text-[#62748e] sm:text-base'>
-            Get verified and receive your first 5 customer enquiries at no cost.
-            After that, an active subscription is needed to keep receiving new
-            enquiries. No commission, no per-lead fees.
+          <p className='mt-3 max-w-2xl text-sm leading-6 text-[#62748e]'>
+            Review annual and monthly plans, profile benefits, and billing terms.
           </p>
         </div>
-        <div className='mx-auto mt-8 grid max-w-[760px] gap-5 md:grid-cols-2'>
-          <article className='flex min-h-full flex-col rounded-2xl border border-[#dce9e7] bg-white p-6 shadow-[0_12px_30px_rgba(9,15,36,0.08)]'>
-            <div className='flex items-start justify-between gap-3'>
-              <div>
-                <p className='text-sm font-bold text-[#090f24]'>Supplier Annual</p>
-              </div>
-              <span className='inline-flex items-center gap-1 rounded-full bg-[#edf8f4] px-2.5 py-1 text-xs font-semibold text-[#188754]'>
-                <BadgeCheck aria-hidden='true' className='size-3.5' />
-                Verified listing
-              </span>
-            </div>
-            <div className='mt-5 flex items-end gap-2'>
-              <p className='text-4xl font-extrabold tracking-tight text-[#090f24]'>
-                R1,200
-              </p>
-              <p className='pb-1 text-sm italic text-[#62748e]'>/ year</p>
-            </div>
-            <p className='mt-1 text-xs leading-5 text-[#62748e]'>
-              Save R1,200 compared with month-to-month billing.
-            </p>
-            <ul className='mt-5 space-y-3'>
-              {pricingBenefits.map((benefit) => (
-                <li key={benefit} className='flex items-start gap-2 text-sm leading-5 text-[#263746]'>
-                  <Check aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-[#16a66a]' strokeWidth={2.5} />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href='/supplier/join'
-              className='mt-auto inline-flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#135858] to-[#abc945] px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90'
-            >
-              List My Business
-            </Link>
-            <p className='mt-3 text-center text-xs leading-5 text-[#62748e]'>
-              Free to sign up. First 5 enquiries free once verified.
-            </p>
-          </article>
-
-          <article className='flex min-h-full flex-col rounded-2xl border border-[#dce9e7] bg-white p-6'>
-            <div className='flex items-start justify-between gap-3'>
-              <p className='text-sm font-bold text-[#090f24]'>Supplier Monthly</p>
-              <span className='rounded-full bg-[#f1f5f7] px-2.5 py-1 text-xs font-semibold text-[#62748e]'>
-                Flexible
-              </span>
-            </div>
-            <div className='mt-5 flex items-end gap-2'>
-              <p className='text-4xl font-extrabold tracking-tight text-[#090f24]'>
-                R200
-              </p>
-              <p className='pb-1 text-sm italic text-[#62748e]'>/ month</p>
-            </div>
-            <p className='mt-1 text-xs leading-5 text-[#62748e]'>
-              Month-to-month access with no annual commitment.
-            </p>
-            <ul className='mt-5 space-y-3'>
-              {pricingBenefits.map((benefit) => (
-                <li key={benefit} className='flex items-start gap-2 text-sm leading-5 text-[#263746]'>
-                  <Check aria-hidden='true' className='mt-0.5 size-4 shrink-0 text-[#16a66a]' strokeWidth={2.5} />
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href='/supplier/join'
-              className='mt-auto inline-flex h-11 w-full items-center justify-center rounded-xl border border-[#135858] bg-white px-5 text-sm font-semibold text-[#135858] transition-colors hover:bg-[#f5faf9]'
-            >
-              Choose Monthly
-            </Link>
-            <p className='mt-3 text-center text-xs leading-5 text-[#62748e]'>
-              Billing terms and recurring payments are confirmed before activation.
-            </p>
-          </article>
-        </div>
+        <Link
+          href='/pricing'
+          className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0f4b4b]'
+        >
+          View pricing
+          <ArrowRight aria-hidden='true' className='size-4' />
+        </Link>
       </div>
     </section>
   );
@@ -404,15 +326,14 @@ function AboutSection() {
             About GrowMeOnline
           </p>
           <h2 className='mt-3 text-3xl leading-tight font-bold tracking-tight text-[#090f24] sm:text-4xl'>
-            Connecting customers directly with verified local suppliers
+            Connecting customers with reviewed local suppliers
           </h2>
           <p className='mt-5 text-sm leading-7 text-[#62748e] sm:text-base'>
-            GrowMeOnline&apos;s mission is simple: make it effortless for
-            customers to find businesses they can actually trust. Every
-            supplier on GrowMeOnline is reviewed and verified before they go
-            live, so you&apos;re never gambling on quality. And because
-            enquiries go straight to the supplier, there&apos;s no middleman
-            taking a cut of the conversation.
+            GrowMeOnline&apos;s mission is simple: make it easier for
+            customers to find local businesses they can assess with confidence.
+            We review supplier applications and public profiles before listing
+            them. The team also reviews enquiries before an introduction is
+            made to the relevant supplier.
           </p>
           <p className='mt-4 text-sm leading-7 text-[#62748e] sm:text-base'>
             For suppliers, that means a steady stream of real, local enquiries
@@ -528,9 +449,18 @@ async function LatestBlogPosts() {
 
 function BlogCardsFallback() {
   return (
-    <p className='mt-8 text-center text-sm text-[#62748e]' role='status'>
-      Loading articles…
-    </p>
+    <div
+      aria-busy='true'
+      className='mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3'
+    >
+      {[0, 1, 2].map((item) => (
+        <div
+          key={item}
+          aria-hidden='true'
+          className='h-72 animate-pulse rounded-2xl border border-[#e4eaf0] bg-white'
+        />
+      ))}
+    </div>
   );
 }
 
@@ -624,40 +554,40 @@ function Footer() {
               </span>
             </Link>
             <p className='mt-4 max-w-xs text-sm leading-6 text-[#62748e]'>
-              GrowMeOnline connects customers with verified South African
-              suppliers, service providers, and product sellers.
+              GrowMeOnline connects customers with reviewed local suppliers
+              across the Johannesburg and Pretoria home-services pilot.
             </p>
           </div>
           <div>
             <h2 className='text-sm font-semibold text-[#090f24]'>Quick Links</h2>
             <ul className='mt-4 space-y-3 text-sm text-[#62748e]'>
-              <li><Link href='#about' className='hover:text-[#135858]'>About</Link></li>
-              <li><Link href='#how-it-works' className='hover:text-[#135858]'>How It Works</Link></li>
+              <li><Link href='/#about' className='hover:text-[#135858]'>About</Link></li>
+              <li><Link href='/#how-it-works' className='hover:text-[#135858]'>How It Works</Link></li>
               <li><Link href='/suppliers' className='hover:text-[#135858]'>Browse Suppliers</Link></li>
-              <li><Link href='#pricing' className='hover:text-[#135858]'>Pricing</Link></li>
-              <li><Link href='#blog' className='hover:text-[#135858]'>Blog</Link></li>
+              <li><Link href='/pricing' className='hover:text-[#135858]'>Pricing</Link></li>
+              <li><Link href='/#blog' className='hover:text-[#135858]'>Blog</Link></li>
               <li><Link href='/supplier/join' className='hover:text-[#135858]'>List My Business</Link></li>
-              <li><Link href='#contact-form' className='hover:text-[#135858]'>Contact Us</Link></li>
+              <li><Link href='/#contact-form' className='hover:text-[#135858]'>Contact Us</Link></li>
             </ul>
           </div>
           <div>
             <h2 className='text-sm font-semibold text-[#090f24]'>Legal</h2>
             <ul className='mt-4 space-y-3 text-sm text-[#62748e]'>
               <li>
-                <a
-                  href='https://growmeonline.co.za/terms-and-conditions'
+                <Link
+                  href='/terms'
                   className='hover:text-[#135858]'
                 >
                   Terms &amp; Conditions
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href='https://growmeonline.co.za/privacy-policy'
+                <Link
+                  href='/privacy'
                   className='hover:text-[#135858]'
                 >
                   Privacy Policy
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

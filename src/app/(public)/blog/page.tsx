@@ -128,9 +128,18 @@ function CategoryLink({
 
 function BlogArchiveFallback() {
   return (
-    <p className='mt-8 text-center text-sm text-[#62748e]' role='status'>
-      Loading articles…
-    </p>
+    <div
+      aria-busy='true'
+      className='mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3'
+    >
+      {[0, 1, 2].map((item) => (
+        <div
+          key={item}
+          aria-hidden='true'
+          className='h-72 animate-pulse rounded-2xl border border-[#e4eaf0] bg-white'
+        />
+      ))}
+    </div>
   );
 }
 

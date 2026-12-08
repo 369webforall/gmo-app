@@ -23,7 +23,7 @@ import {
 export const metadata: Metadata = {
   title: 'Find local service providers',
   description:
-    'Browse approved and verified GrowMeOnline suppliers for pilot home services.'
+    'Browse reviewed GrowMeOnline suppliers for pilot home services.'
 };
 
 type SearchParams = Promise<{
@@ -82,7 +82,7 @@ export default function SuppliersPage({
                 Find the right local service provider.
               </h1>
               <p className='mt-3 max-w-lg text-sm leading-6 text-[#526b65] sm:text-base sm:leading-7'>
-                Explore approved and verified businesses by service and area.
+                Explore reviewed businesses by service and area.
                 Review each profile and choose how you want to get in touch.
               </p>
               <ul className='mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#3f5c56] sm:text-sm'>
@@ -249,7 +249,7 @@ async function SupplierDirectory({
           aria-live='polite'
           className='inline-flex items-center rounded-full border border-[#d7e5df] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#36554f]'
         >
-          {result.total} verified supplier{result.total === 1 ? '' : 's'}
+          {result.total} reviewed supplier{result.total === 1 ? '' : 's'}
         </p>
       </div>
 
@@ -268,7 +268,7 @@ async function SupplierDirectory({
             No suppliers match this search yet
           </h2>
           <p className='mx-auto mt-2 max-w-md text-sm leading-6 text-[#627873]'>
-            Only active, approved, and verified suppliers appear here. Try a
+            Only active, approved, and reviewed suppliers appear here. Try a
             different service or area, or browse everything.
           </p>
           <Link
@@ -326,7 +326,7 @@ async function SupplierDirectory({
 
                       <span className='absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#276a4b] shadow-sm'>
                         <BadgeCheck aria-hidden='true' className='size-3.5' />
-                        Verified
+                        Reviewed
                       </span>
                     </div>
 

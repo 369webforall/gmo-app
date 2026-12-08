@@ -61,7 +61,7 @@ const journeys = [
     label: 'Customer Journey',
     title: 'Find a supplier you can trust',
     steps: [
-      'Browse verified suppliers by category and location',
+      'Browse reviewed suppliers by category and location',
       "Send an enquiry straight from a supplier's profile",
       'The GrowMeOnline team reviews and forwards your enquiry',
       'The supplier responds and you get the job done'
@@ -72,7 +72,7 @@ const journeys = [
     title: 'Turn enquiries into qualified leads',
     steps: [
       'List your business with a free supplier profile',
-      'Get verified by the GrowMeOnline team',
+      'Get reviewed by the GrowMeOnline team',
       'Receive qualified customer leads in your dashboard',
       'Grow your business with a trusted public profile'
     ]
@@ -120,7 +120,7 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
               Suppliers
             </Link>
             <Link
-              href='#how-it-works'
+              href='/#how-it-works'
               className='whitespace-nowrap text-sm font-medium text-[#62748e] transition-colors hover:text-[#135858]'
             >
               How It Works
@@ -167,25 +167,25 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
               </DropdownMenuContent>
             </DropdownMenu>
             <Link
-              href='#pricing'
+              href='/pricing'
               className='whitespace-nowrap text-sm font-medium text-[#62748e] transition-colors hover:text-[#135858]'
             >
               Pricing
             </Link>
             <Link
-              href='#about'
+              href='/#about'
               className='whitespace-nowrap text-sm font-medium text-[#62748e] transition-colors hover:text-[#135858]'
             >
               About Us
             </Link>
             <Link
-              href='#blog'
+              href='/#blog'
               className='whitespace-nowrap text-sm font-medium text-[#62748e] transition-colors hover:text-[#135858]'
             >
               Blog
             </Link>
             <Link
-              href='#contact-form'
+              href='/#contact-form'
               className='whitespace-nowrap text-sm font-medium text-[#62748e] transition-colors hover:text-[#135858]'
             >
               Contact Us

@@ -37,9 +37,16 @@ export async function generateMetadata({
     fullDescription.length > 160
       ? `${fullDescription.slice(0, 157).trimEnd()}...`
       : fullDescription;
+  const categoryName = supplier.categories
+    .find((item) => item.isPrimary)?.category.name ??
+    supplier.categories[0]?.category.name;
+  const cityName = supplier.serviceAreas[0]?.city.name;
+  const locationTitle = [categoryName, cityName].filter(Boolean).join(' in ');
 
   return {
-    title: `${supplier.businessName} - local service provider`,
+    title: locationTitle
+      ? `${supplier.businessName} - ${locationTitle}`
+      : `${supplier.businessName} - local service provider`,
     description,
     alternates: { canonical },
     robots: { index: true, follow: true },
@@ -183,7 +190,7 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
               }`}
             >
               <BadgeCheck aria-hidden='true' className='size-4' />
-              Verified local provider
+              Reviewed local provider
             </p>
 
             <div className='mt-5 flex items-center gap-4 sm:gap-5'>
@@ -324,13 +331,6 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href={requestUrl}
-                  className='mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#135858] hover:underline'
-                >
-                  Ask about a service
-                  <ArrowRight aria-hidden='true' className='size-4' />
-                </Link>
               </section>
             )}
           </div>
@@ -473,27 +473,6 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
           </section>
         )}
 
-        <section className='mt-7 flex flex-col justify-between gap-5 rounded-3xl bg-[#123e39] p-6 text-white shadow-[0_16px_40px_rgba(16,54,49,0.16)] sm:flex-row sm:items-center sm:p-8'>
-          <div>
-            <p className='text-xs font-bold tracking-[0.16em] text-[#b8ddd2] uppercase'>
-              Take the next step
-            </p>
-            <h2 className='mt-2 text-2xl font-bold tracking-tight sm:text-3xl'>
-              Tell us what you need help with.
-            </h2>
-            <p className='mt-2 max-w-2xl text-sm leading-6 text-white/75'>
-              Submit an enquiry for {supplier.businessName}. GrowMeOnline
-              reviews requests before making an introduction.
-            </p>
-          </div>
-          <Link
-            href={requestUrl}
-            className='inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#123e39] transition-colors hover:bg-[#eaf4f1]'
-          >
-            Start an enquiry
-            <ArrowRight aria-hidden='true' className='size-4' />
-          </Link>
-        </section>
       </div>
     </main>
   );

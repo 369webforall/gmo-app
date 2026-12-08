@@ -42,6 +42,11 @@ export default function SupplierJoinPage() {
                 Register your business, choose the services and areas you cover,
                 then submit your profile for review.
               </p>
+              <p className='mt-4 rounded-xl border border-[#cfe0da] bg-white/70 px-4 py-3 text-sm leading-6 text-[#526b65]'>
+                Before submitting, prepare your business name, services, service
+                areas, contact details, and 1 to 6 photos. Profiles are reviewed
+                in the order received.
+              </p>
 
               <ol className='mt-7 space-y-3'>
                 <li className='rounded-2xl border border-white/90 bg-white/80 p-4'>

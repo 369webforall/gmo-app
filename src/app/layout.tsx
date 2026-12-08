@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: SITE_TAGLINE,
   keywords: [
     'South African suppliers',
-    'verified suppliers',
+    'reviewed suppliers',
     'qualified customer enquiries',
     'list your business online',
     'South African businesses'

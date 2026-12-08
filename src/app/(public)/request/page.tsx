@@ -48,12 +48,17 @@ export default function RequestPage({
 
         <Suspense
           fallback={
-            <p
-              className='mt-5 rounded-3xl bg-white p-8 text-sm text-[#627873]'
-              role='status'
+            <div
+              aria-busy='true'
+              className='mt-5 rounded-[28px] border border-white bg-white p-5 sm:rounded-[32px] sm:p-8'
             >
-              Preparing the request options…
-            </p>
+              <div className='h-6 w-48 animate-pulse rounded-lg bg-[#edf4f1]' />
+              <div className='mt-5 space-y-3'>
+                <div className='h-12 animate-pulse rounded-xl bg-[#edf4f1]' />
+                <div className='h-12 animate-pulse rounded-xl bg-[#edf4f1]' />
+                <div className='h-32 animate-pulse rounded-xl bg-[#edf4f1]' />
+              </div>
+            </div>
           }
         >
           <RequestContent searchParams={searchParams} />
