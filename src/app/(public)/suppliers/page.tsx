@@ -29,6 +29,7 @@ export const metadata: Metadata = {
 type SearchParams = Promise<{
   category?: string;
   city?: string;
+  search?: string;
   page?: string;
 }>;
 
@@ -138,19 +139,21 @@ async function SupplierDirectory({
   const params = await searchParams;
   const categorySlug = first(params.category);
   const citySlug = first(params.city);
+  const search = first(params.search);
   const rawPage = Number(first(params.page));
   const currentPage =
     Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
   const [categories, cities, result] = await Promise.all([
     listPublicSupplierCategories(),
     listPublicSupplierCities(),
-    listPublicSuppliers({ categorySlug, citySlug, page: currentPage })
+    listPublicSuppliers({ categorySlug, citySlug, search, page: currentPage })
   ]);
   if (currentPage > result.pageCount) {
     redirect(
       buildHref({
         category: categorySlug,
         city: citySlug,
+        search,
         page: result.pageCount
       })
     );
@@ -159,7 +162,7 @@ async function SupplierDirectory({
     (category) => category.slug === categorySlug
   );
   const activeCity = cities.find((city) => city.slug === citySlug);
-  const hasFilters = Boolean(activeCategory || activeCity);
+  const hasFilters = Boolean(activeCategory || activeCity || search);
   const heading = buildHeading(activeCategory?.name, activeCity?.name);
 
   return (
@@ -169,7 +172,17 @@ async function SupplierDirectory({
         action='/suppliers'
         className='relative z-20 -mt-6 rounded-2xl border border-[#e1ebe7] bg-white p-4 shadow-[0_14px_36px_rgba(16,54,49,0.12)] sm:-mt-7 sm:p-5 lg:sticky lg:top-20'
       >
-        <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end'>
+        <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end'>
+          <label className='text-[11px] font-bold tracking-wide text-[#526b65] uppercase'>
+            Name
+            <input
+              type='search'
+              name='search'
+              defaultValue={search ?? ''}
+              placeholder='Search suppliers'
+              className='mt-1.5 h-12 w-full rounded-xl border border-[#dce7e3] bg-white px-3 text-sm font-medium text-[#173c37] outline-none transition focus-visible:border-[#135858] focus-visible:ring-2 focus-visible:ring-[#135858]/30'
+            />
+          </label>
           <label className='text-[11px] font-bold tracking-wide text-[#526b65] uppercase'>
             Service
             <select
@@ -217,13 +230,19 @@ async function SupplierDirectory({
             {activeCategory && (
               <FilterChip
                 label={activeCategory.name}
-                href={buildHref({ city: citySlug })}
+                href={buildHref({ city: citySlug, search })}
               />
             )}
             {activeCity && (
               <FilterChip
                 label={activeCity.name}
-                href={buildHref({ category: categorySlug })}
+                href={buildHref({ category: categorySlug, search })}
+              />
+            )}
+            {search && (
+              <FilterChip
+                label={`Name: ${search}`}
+                href={buildHref({ category: categorySlug, city: citySlug })}
               />
             )}
             <Link
@@ -413,6 +432,7 @@ async function SupplierDirectory({
             href={buildHref({
               category: categorySlug,
               city: citySlug,
+              search,
               page: currentPage - 1
             })}
             disabled={currentPage <= 1}
@@ -429,6 +449,7 @@ async function SupplierDirectory({
             href={buildHref({
               category: categorySlug,
               city: citySlug,
+              search,
               page: currentPage + 1
             })}
             disabled={currentPage >= result.pageCount}
@@ -561,11 +582,13 @@ function buildHeading(category?: string, city?: string) {
 function buildHref(params: {
   category?: string;
   city?: string;
+  search?: string;
   page?: number;
 }) {
   const search = new URLSearchParams();
   if (params.category) search.set('category', params.category);
   if (params.city) search.set('city', params.city);
+  if (params.search) search.set('search', params.search);
   if (params.page && params.page > 1) search.set('page', String(params.page));
   const query = search.toString();
   return query ? `/suppliers?${query}` : '/suppliers';

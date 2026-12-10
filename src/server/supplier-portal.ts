@@ -408,8 +408,16 @@ export async function submitSupplierProfile() {
       select: {
         id: true,
         status: true,
+        businessName: true,
+        slug: true,
+        tagline: true,
+        description: true,
         categories: { select: { categoryId: true } },
-        serviceAreas: { select: { cityId: true } }
+        serviceAreas: { select: { cityId: true } },
+        mediaAssets: {
+          where: { status: 'READY', purpose: { in: ['LOGO', 'COVER'] } },
+          select: { purpose: true }
+        }
       }
     });
 
@@ -442,6 +450,37 @@ export async function submitSupplierProfile() {
       return {
         status: 'error' as const,
         message: 'Select at least one category and service area.'
+      };
+    }
+    const tagline = supplier.tagline?.trim() ?? '';
+    const description = supplier.description?.trim() ?? '';
+    if (tagline.length < 20) {
+      return {
+        status: 'error' as const,
+        message:
+          'Add a clear business tagline of at least 20 characters before submitting.'
+      };
+    }
+    if (tagline.toLowerCase() === supplier.slug.toLowerCase()) {
+      return {
+        status: 'error' as const,
+        message: 'Write a descriptive tagline rather than repeating the public slug.'
+      };
+    }
+    if (description.length < 80) {
+      return {
+        status: 'error' as const,
+        message:
+          'Add a business description of at least 80 characters before submitting.'
+      };
+    }
+    if (
+      !supplier.mediaAssets.some((asset) => asset.purpose === 'LOGO') &&
+      !supplier.mediaAssets.some((asset) => asset.purpose === 'COVER')
+    ) {
+      return {
+        status: 'error' as const,
+        message: 'Upload a logo or cover photo before submitting for review.'
       };
     }
 

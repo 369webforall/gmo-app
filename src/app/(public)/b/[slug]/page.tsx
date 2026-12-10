@@ -109,7 +109,7 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
   const requestUrl = `/request?supplier=${encodeURIComponent(supplier.slug)}`;
 
   return (
-    <main className='min-h-screen bg-[#f4f8f7] px-5 py-8 text-[#102b2a] sm:px-8 sm:py-12'>
+    <main className='min-h-screen bg-[#f4f8f7] px-5 pt-8 pb-24 text-[#102b2a] sm:px-8 sm:pt-12 lg:pb-12'>
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{
@@ -144,12 +144,22 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
         }}
       />
       <div className='mx-auto max-w-6xl'>
-        <Link
-          href='/suppliers'
-          className='inline-flex items-center gap-2 text-sm font-semibold text-[#42615e] transition-colors hover:text-[#135858]'
-        >
-          <span aria-hidden='true'>←</span> Browse local suppliers
-        </Link>
+        <nav aria-label='Breadcrumb' className='flex items-center gap-2 text-sm font-semibold text-[#42615e]'>
+          <Link href='/suppliers' className='hover:text-[#135858]'>Suppliers</Link>
+          {supplier.categories[0] && (
+            <>
+              <span aria-hidden='true'>/</span>
+              <Link
+                href={`/suppliers?category=${supplier.categories[0].category.slug}`}
+                className='hover:text-[#135858]'
+              >
+                {supplier.categories[0].category.name}
+              </Link>
+            </>
+          )}
+          <span aria-hidden='true'>/</span>
+          <span aria-current='page' className='truncate text-[#71837f]'>{supplier.businessName}</span>
+        </nav>
 
         <header
           className={`relative isolate mt-5 flex flex-col justify-end overflow-hidden rounded-[28px] border border-[#dce8e4] p-5 shadow-[0_20px_55px_rgba(16,54,49,0.12)] sm:rounded-[36px] sm:p-9 lg:p-12 ${
@@ -269,7 +279,7 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
               >
                 {pilotIntakeEnabled
                   ? 'Request this supplier'
-                  : 'View enquiry options'}
+                  : 'Join the enquiry waitlist'}
                 <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
               {supplier.website && (
@@ -382,7 +392,7 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
               >
                 {pilotIntakeEnabled
                   ? 'Request this supplier'
-                  : 'View enquiry options'}
+                  : 'Join the enquiry waitlist'}
                 <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
 
@@ -472,6 +482,23 @@ async function SupplierProfile({ params }: { params: RouteParams }) {
             </ul>
           </section>
         )}
+
+        <div className='fixed inset-x-0 bottom-0 z-40 border-t border-[#d8e7e2] bg-white/95 p-3 backdrop-blur-md lg:hidden'>
+          <div className='mx-auto flex max-w-6xl items-center gap-3'>
+            <div className='min-w-0 flex-1'>
+              <p className='truncate text-xs font-bold text-[#102b2a]'>{supplier.businessName}</p>
+              <p className='text-[11px] text-[#71837f]'>
+                {pilotIntakeEnabled ? 'Requests are open' : 'Enquiry waitlist open'}
+              </p>
+            </div>
+            <Link
+              href={requestUrl}
+              className='inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-[#135858] px-4 text-sm font-semibold text-white'
+            >
+              {pilotIntakeEnabled ? 'Request' : 'Join waitlist'}
+            </Link>
+          </div>
+        </div>
 
       </div>
     </main>

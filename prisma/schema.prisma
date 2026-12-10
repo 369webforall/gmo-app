@@ -288,6 +288,7 @@ model Category {
   enquiries    Enquiry[]
   suppliers    SupplierCategory[]
   funnelEvents FunnelEvent[]
+  waitlistEntries PilotWaitlistEntry[]
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
@@ -317,6 +318,7 @@ model City {
   enquiries            Enquiry[]
   supplierServiceAreas SupplierServiceArea[]
   funnelEvents         FunnelEvent[]
+  waitlistEntries      PilotWaitlistEntry[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 
@@ -426,6 +428,7 @@ model Supplier {
   availabilityResponses SupplierAvailabilityResponse[]
   quotaLedgerEntries    QuotaLedgerEntry[]
   targetEnquiries       Enquiry[]                      @relation("TargetSupplierEnquiries")
+  waitlistEntries       PilotWaitlistEntry[]
   offerings             SupplierOffering[]
   mediaAssets           MediaAsset[]
   slugHistory           SupplierSlugHistory[]
@@ -639,6 +642,30 @@ model FunnelEvent {
   @@index([categoryId, occurredAt])
   @@index([cityId, occurredAt])
   @@map("funnel_event")
+}
+
+model PilotWaitlistEntry {
+  id                 String    @id @default(uuid())
+  name               String
+  email              String
+  phone              String?
+  categoryId         String?
+  category           Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  cityId             String?
+  city               City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  targetSupplierId   String?
+  targetSupplier     Supplier? @relation(fields: [targetSupplierId], references: [id], onDelete: SetNull)
+  utmSource          String?
+  utmMedium          String?
+  utmCampaign        String?
+  consentAcceptedAt  DateTime
+  notifiedAt         DateTime?
+  createdAt          DateTime  @default(now())
+
+  @@unique([email, categoryId, cityId])
+  @@index([createdAt])
+  @@index([targetSupplierId, createdAt])
+  @@map("pilot_waitlist_entry")
 }
 
 model EnquiryRateLimitAttempt {

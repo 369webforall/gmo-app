@@ -155,7 +155,7 @@ function BothSidesSection() {
     'Browse by category and location',
     pilotIntakeEnabled
       ? 'Send an enquiry when you are ready'
-      : 'Enquiries are opening soon'
+      : 'Enquiry intake is currently closed'
   ];
   const supplierBenefits = [
     'Your first 5 qualified leads are free',
@@ -182,12 +182,12 @@ function BothSidesSection() {
           <AudienceCard
             eyebrow='Looking for a supplier?'
             title='Find the right supplier, fast'
-            description='Browse reviewed local suppliers and service providers, compare profiles, and choose the next step that works for you.'
+            description='Compare reviewed local suppliers by service, location and the information they publish.'
             benefits={customerBenefits}
             primaryLabel='Browse suppliers'
             primaryHref='/suppliers'
             secondaryLabel='Explore categories'
-            secondaryHref='/suppliers'
+            secondaryHref='/suppliers?category=plumbing'
           />
           <AudienceCard
             eyebrow='Own a business?'
@@ -207,7 +207,7 @@ function BothSidesSection() {
           <p className='mt-2 text-sm leading-6 text-[#62748e]'>
             {pilotIntakeEnabled
               ? 'Request non-emergency home repairs in Johannesburg or Pretoria. Requests are reviewed during staffed hours.'
-              : 'Enquiry intake is currently closed while we prepare supplier coverage and staffed review capacity.'}
+              : 'The pilot is preparing supplier coverage and staffed enquiry review. Browse suppliers while intake is closed.'}
           </p>
           <Link
             href='/request'
@@ -217,9 +217,6 @@ function BothSidesSection() {
             <ArrowRight aria-hidden='true' className='size-4' />
           </Link>
         </div>
-        <p className='mt-7 text-center text-sm text-[#62748e]'>
-          Join reviewed suppliers growing with GrowMeOnline.
-        </p>
       </div>
     </section>
   );
@@ -302,13 +299,19 @@ function PricingSection() {
             Review annual and monthly plans, profile benefits, and billing terms.
           </p>
         </div>
-        <Link
-          href='/pricing'
-          className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0f4b4b]'
-        >
-          View pricing
-          <ArrowRight aria-hidden='true' className='size-4' />
-        </Link>
+        <div className='flex w-full items-center justify-between gap-5 lg:w-auto lg:justify-end'>
+          <div className='flex items-baseline gap-2'>
+            <span className='text-3xl font-bold tracking-tight text-[#135858]'>R200</span>
+            <span className='text-sm font-medium text-[#62748e]'>/ month</span>
+          </div>
+          <Link
+            href='/pricing'
+            className='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#135858] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0f4b4b]'
+          >
+            View plans
+            <ArrowRight aria-hidden='true' className='size-4' />
+          </Link>
+        </div>
       </div>
     </section>
   );

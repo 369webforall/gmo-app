@@ -188,14 +188,19 @@ export function SupplierOnboardingForm({
               id='tagline'
               name='tagline'
               defaultValue={supplier?.tagline ?? ''}
+              minLength={20}
               maxLength={160}
             />
+            <p className='text-muted-foreground text-xs'>
+              Write at least 20 characters; do not repeat the public slug.
+            </p>
           </Field>
           <Field label='Description' htmlFor='description'>
             <textarea
               id='description'
               name='description'
               defaultValue={supplier?.description ?? ''}
+              minLength={80}
               maxLength={4000}
               rows={5}
               className={textareaClass}

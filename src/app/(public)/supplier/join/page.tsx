@@ -47,6 +47,18 @@ export default function SupplierJoinPage() {
                 areas, contact details, and 1 to 6 photos. Profiles are reviewed
                 in the order received.
               </p>
+              <div className='mt-4 grid grid-cols-3 gap-2'>
+                {[
+                  ['R0', 'To list'],
+                  ['5 leads', 'Free'],
+                  ['0%', 'Commission']
+                ].map(([value, label]) => (
+                  <div key={label} className='rounded-xl border border-white/90 bg-white/80 px-3 py-3 text-center'>
+                    <p className='text-lg font-bold text-[#135858]'>{value}</p>
+                    <p className='mt-0.5 text-xs text-[#627873]'>{label}</p>
+                  </div>
+                ))}
+              </div>
 
               <ol className='mt-7 space-y-3'>
                 <li className='rounded-2xl border border-white/90 bg-white/80 p-4'>

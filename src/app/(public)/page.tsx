@@ -62,9 +62,9 @@ const journeys = [
     title: 'Find a supplier you can trust',
     steps: [
       'Browse reviewed suppliers by category and location',
-      "Send an enquiry straight from a supplier's profile",
-      'The GrowMeOnline team reviews and forwards your enquiry',
-      'The supplier responds and you get the job done'
+      'Choose an enquiry option when pilot intake opens',
+      'The GrowMeOnline team reviews requests before introduction',
+      'The supplier responds with a clear next step'
     ]
   },
   {
@@ -311,13 +311,6 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
                 <ArrowRight aria-hidden='true' className='size-4' />
               </Link>
             </div>
-            <Link
-              href='/signup'
-              className='mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#62748e] hover:text-[#135858]'
-            >
-              Create a customer account to track your enquiries
-              <ArrowRight aria-hidden='true' className='size-3.5' />
-            </Link>
           </div>
 
           <div className='relative mx-auto w-full max-w-[760px]'>

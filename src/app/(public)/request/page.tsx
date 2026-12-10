@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import Link from 'next/link';
 import { RequestForm } from './request-form';
+import { WaitlistForm } from './waitlist-form';
 import { isPilotIntakeEnabled } from '@/lib/pilot-readiness';
 import { getPublicSupplier } from '@/server/public-suppliers';
 
@@ -117,13 +118,25 @@ async function RequestContent({
             </p>
             <h2 className='mt-2 text-2xl font-bold tracking-tight text-[#102b2a]'>
               {targetSupplier
-                ? `Enquiries to ${targetSupplier.businessName} open soon.`
+                ? `Get notified about ${targetSupplier.businessName}.`
                 : 'Enquiry intake is temporarily closed.'}
             </h2>
             <p className='mt-3 leading-7 text-[#627873]'>
               GrowMeOnline is preparing supplier coverage and staffed review
-              capacity before accepting live requests.
+              capacity before accepting live requests. Register below to hear
+              when enquiries open.
             </p>
+            <WaitlistForm
+              targetSupplier={
+                targetSupplier
+                  ? {
+                      id: targetSupplier.id,
+                      businessName: targetSupplier.businessName
+                    }
+                  : null
+              }
+              attribution={attribution}
+            />
             <div className='mt-6 flex flex-wrap gap-3'>
               <Link
                 href='/suppliers'

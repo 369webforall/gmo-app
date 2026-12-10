@@ -78,10 +78,12 @@ export async function listPublicSupplierCities(categoryId?: string) {
 export async function listPublicSuppliers({
   categorySlug,
   citySlug,
+  search,
   page = 1
 }: {
   categorySlug?: string;
   citySlug?: string;
+  search?: string;
   page?: number;
 }) {
   const whereCategory = categorySlug
@@ -98,11 +100,15 @@ export async function listPublicSuppliers({
         }
       }
     : {};
+  const whereSearch = search
+    ? { businessName: { contains: search, mode: 'insensitive' as const } }
+    : {};
 
   const where = {
     ...PUBLIC_SUPPLIER_WHERE,
     ...whereCategory,
-    ...whereCity
+    ...whereCity,
+    ...whereSearch
   };
 
   const pageSize = 12;
