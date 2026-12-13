@@ -1,0 +1,125 @@
+name: gmo-chat-preview
+
+x-preview-env: &preview-env
+  DATABASE_URL: postgresql://synthetic:synthetic@db:5432/gmo_preview
+  BETTER_AUTH_SECRET: synthetic-only-preview-secret-not-for-production
+  BETTER_AUTH_URL: http://localhost:31890
+  NEXT_PUBLIC_BASE_URL: http://localhost:31890
+  NEXT_PUBLIC_APP_URL: http://localhost:31890
+  GMO_CHAT_ENABLED: "true"
+  GMO_PILOT_INTAKE_ENABLED: "true"
+  GMO_CHAT_MAINTENANCE_ENABLED: "true"
+  OPENAI_API_KEY: synthetic-only
+  OPENAI_BASE_URL: http://preview-gateway:8080/v1
+  CHAT_N8N_WEBHOOK_URL: https://preview-gateway:8443/webhook/gmo-chat-preview
+  CHAT_N8N_WEBHOOK_SECRET: synthetic-only-preview-webhook
+  BUNNY_MEDIA_UPLOADS_ENABLED: "false"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: synthetic
+      POSTGRES_PASSWORD: synthetic
+      POSTGRES_DB: gmo_preview
+    volumes:
+      - preview-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synthetic -d gmo_preview"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [preview]
+
+  redis:
+    image: redis:7-alpine
+    networks: [preview]
+
+  n8n:
+    image: n8nio/n8n:2.19.5
+    environment:
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      GENERIC_TIMEZONE: UTC
+    volumes:
+      - preview-n8n:/home/node/.n8n
+      - ./n8n-workflow.json:/preview/n8n-workflow.json:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [preview]
+
+  migrate:
+    image: gmo-chat-preview:local
+    build:
+      context: ../..
+      dockerfile: dev/chat-preview/Dockerfile
+    command: ["npm", "run", "db:migrate:deploy"]
+    environment: *preview-env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [preview]
+
+  preview-gateway:
+    image: gmo-chat-preview:local
+    command: ["node", "dev/chat-preview/gateway.mjs"]
+    environment: *preview-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      n8n:
+        condition: service_healthy
+    networks: [preview]
+
+  web:
+    image: gmo-chat-preview:local
+    environment: *preview-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      preview-gateway:
+        condition: service_started
+    networks: [preview]
+
+  ingress:
+    image: gmo-chat-preview:local
+    command: ["node", "dev/chat-preview/ingress.mjs"]
+    volumes:
+      - ./ingress.mjs:/app/dev/chat-preview/ingress.mjs:ro
+    ports:
+      - "127.0.0.1:31890:8090"
+      - "127.0.0.1:31891:8091"
+    depends_on:
+      web:
+        condition: service_started
+      n8n:
+        condition: service_healthy
+    networks: [preview, ingress]
+
+  maintenance:
+    image: gmo-chat-preview:local
+    command:
+      - sh
+      - -c
+      - "while true; do npm run chat:maintenance || echo 'Preview maintenance failed; retrying in five minutes.' >&2; sleep 300; done"
+    environment: *preview-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      preview-gateway:
+        condition: service_started
+    networks: [preview]
+
+volumes:
+  preview-db:
+  preview-n8n:
+
+networks:
+  preview:
+    internal: true
+  ingress:

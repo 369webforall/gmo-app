@@ -1,0 +1,38 @@
+{
+  "id": "gmoChatPreview01",
+  "name": "GrowMeOnline synthetic chat preview",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gmo-chat-preview",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "5b4558a0-c968-4f34-919f-5d19c411b386",
+      "name": "Synthetic webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "gmo-chat-preview"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $getWorkflowStaticData('global');\nconst eventId = $json.headers['idempotency-key'];\nconst body = $json.body;\nif (!eventId || body.eventId !== eventId || body.event !== 'chat_lead.created' || !body.leadId) throw new Error('Invalid synthetic event');\nconst seen = data.seen || [];\nconst duplicate = seen.includes(eventId);\nif (!duplicate) data.seen = [...seen, eventId].slice(-1000);\nreturn [{ json: { eventId, leadId: body.leadId, duplicate } }];"
+      },
+      "id": "e6954457-d4b7-4aeb-a0e3-1d3c846f7aa5",
+      "name": "Validate synthetic event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "Synthetic webhook": {
+      "main": [[{ "node": "Validate synthetic event", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

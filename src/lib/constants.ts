@@ -1,4 +1,6 @@
 export const SITE_NAME = 'GrowMeOnline';
+export const WHATSAPP_URL =
+  'https://wa.me/27818680007?text=Hi%20GrowMeOnline%2C%20I%20have%20a%20question.';
 export const SITE_TAGLINE =
   'Find reliable suppliers with confidence, or showcase your business and receive qualified customer enquiries. All on one trusted platform.';
 // Resolved at build time. BETTER_AUTH_URL is already required, so it backs up

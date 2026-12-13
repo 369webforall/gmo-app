@@ -18,6 +18,18 @@ enum EnquiryStatus {
   CLOSED
 }
 
+enum ChatVisitorType {
+  BUSINESS_CLIENT
+  SUPPLIER
+  GENERAL_INQUIRY
+}
+
+enum ChatLeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
 enum ContactPreference {
   PHONE
   WHATSAPP
@@ -224,6 +236,43 @@ model Client {
   updatedAt           DateTime          @updatedAt
 
   @@map("client")
+}
+
+model ChatLead {
+  id                   String                 @id @default(uuid())
+  conversationHash     String                 @unique
+  name                 String?
+  email                String?
+  phone                String?
+  companyOrBusiness    String?
+  visitorType          ChatVisitorType        @default(GENERAL_INQUIRY)
+  interest             String?
+  budgetOrScale        String?
+  summary              String?
+  status               ChatLeadStatus         @default(NEW)
+  privacyNoticeVersion String
+  privacyAcceptedAt    DateTime
+  lastActivityAt       DateTime               @default(now())
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  notifications        ChatLeadNotification[]
+
+  @@index([status, createdAt])
+  @@index([lastActivityAt])
+  @@map("chat_lead")
+}
+
+model ChatLeadNotification {
+  id          String    @id @default(uuid())
+  leadId      String    @unique
+  lead        ChatLead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  attempts    Int       @default(0)
+  availableAt DateTime  @default(now())
+  deliveredAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([deliveredAt, availableAt])
+  @@map("chat_lead_notification")
 }
 
 model Session {

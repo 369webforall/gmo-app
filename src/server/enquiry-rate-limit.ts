@@ -12,7 +12,7 @@ export async function consumeEnquirySubmissionSlot(phone: string) {
 }
 
 export async function consumePublicSubmissionSlot(
-  form: 'enquiry' | 'contact' | 'media',
+  form: 'enquiry' | 'contact' | 'media' | 'chat' | 'chat-global',
   identifier: string
 ) {
   const secret = process.env.BETTER_AUTH_SECRET;
@@ -52,7 +52,11 @@ export async function consumePublicSubmissionSlot(
       const maxSubmissions =
         form === 'media'
           ? MAX_MEDIA_UPLOADS_PER_HOUR
-          : MAX_SUBMISSIONS_PER_HOUR;
+          : form === 'chat'
+            ? 30
+            : form === 'chat-global'
+              ? 500
+              : MAX_SUBMISSIONS_PER_HOUR;
       if (attempts >= maxSubmissions) {
         return false;
       }

@@ -38,6 +38,11 @@ const data = {
       icon: ClipboardList
     },
     {
+      title: 'Chat leads',
+      url: '/admin/chat-leads',
+      icon: ClipboardList
+    },
+    {
       title: 'Suppliers',
       url: '/admin/suppliers',
       icon: Users

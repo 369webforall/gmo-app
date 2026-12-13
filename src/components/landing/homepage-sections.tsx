@@ -8,16 +8,17 @@ import { BlogPostCard } from '@/components/blog/blog-post-card';
 import { isPilotIntakeEnabled } from '@/lib/pilot-readiness';
 import { listPublicSuppliers } from '@/server/public-suppliers';
 import { listPublishedBlogPosts } from '@/server/blog';
+import { WHATSAPP_URL } from '@/lib/constants';
 
 const contactEmail = 'info@growmeonline.co.za';
-const whatsappUrl =
-  'https://wa.me/27818680007?text=Hi%20GrowMeOnline%2C%20I%20have%20a%20question.';
 
 export function HomepageSections() {
   return (
     <>
       <FeaturedSuppliersSection />
-      <BothSidesSection />
+      <Suspense fallback={<BothSidesSectionFallback />}>
+        <BothSidesSection />
+      </Suspense>
       <PricingSection />
       <AboutSection />
       <BlogSection />
@@ -148,7 +149,27 @@ async function FeaturedSupplierCards() {
   );
 }
 
-function BothSidesSection() {
+function BothSidesSectionFallback() {
+  return (
+    <section
+      aria-busy='true'
+      className='bg-[#f7f9fa] px-5 py-16 sm:px-8 sm:py-20'
+    >
+      <div className='mx-auto max-w-[1200px]'>
+        <div className='mx-auto h-28 max-w-[760px] animate-pulse rounded-2xl bg-[#e4eaf0]' />
+        <div className='mt-10 grid gap-5 lg:grid-cols-2'>
+          {[0, 1].map((item) => (
+            <div key={item} className='h-80 animate-pulse rounded-3xl bg-white' />
+          ))}
+        </div>
+        <div className='mt-8 h-36 animate-pulse rounded-2xl bg-white' />
+      </div>
+    </section>
+  );
+}
+
+async function BothSidesSection() {
+  await connection();
   const pilotIntakeEnabled = isPilotIntakeEnabled();
   const customerBenefits = [
     'Every supplier is reviewed by our team',
@@ -495,7 +516,7 @@ function ContactSection() {
             {contactEmail}
           </a>
           <a
-            href={whatsappUrl}
+            href={WHATSAPP_URL}
             target='_blank'
             rel='noopener noreferrer'
             className='mt-4 flex w-fit items-center gap-3 text-sm font-medium text-[#62748e] hover:text-[#135858]'
@@ -618,7 +639,7 @@ function Footer() {
           <p>© 2026 GrowMeOnline. All rights reserved.</p>
           <p>Connecting customers with trusted local suppliers.</p>
           <a
-            href={whatsappUrl}
+            href={WHATSAPP_URL}
             target='_blank'
             rel='noopener noreferrer'
             className='hover:text-[#135858]'
