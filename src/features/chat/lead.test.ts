@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { chatLeadDetailsSchema, extractChatContact } from './lead';
+import {
+  chatLeadDetailsSchema,
+  chatLeadFormSchema,
+  extractChatContact
+} from './lead';
 
 describe('chat contact capture', () => {
   it('extracts and normalizes synthetic email and South African phone', () => {
@@ -8,6 +12,45 @@ describe('chat contact capture', () => {
       extractChatContact('Contact me at TEST@example.invalid or 082 000 0001'),
       { email: 'test@example.invalid', phone: '+27820000001' }
     );
+  });
+
+  describe('chat follow-up form', () => {
+    const valid = {
+      name: 'Test visitor',
+      email: 'visitor@example.invalid',
+      phone: '',
+      companyOrBusiness: '',
+      interest: 'Website help',
+      consent: true
+    };
+
+    it('accepts a name, enquiry, contact method and consent', () => {
+      assert.equal(chatLeadFormSchema.safeParse(valid).success, true);
+      assert.equal(
+        chatLeadFormSchema.safeParse({
+          ...valid,
+          email: '',
+          phone: '082 000 0001'
+        }).success,
+        true
+      );
+    });
+
+    it('rejects missing contact details, invalid phone and missing consent', () => {
+      assert.equal(
+        chatLeadFormSchema.safeParse({ ...valid, email: '' }).success,
+        false
+      );
+      assert.equal(
+        chatLeadFormSchema.safeParse({ ...valid, phone: 'not-a-phone' })
+          .success,
+        false
+      );
+      assert.equal(
+        chatLeadFormSchema.safeParse({ ...valid, consent: false }).success,
+        false
+      );
+    });
   });
 
   it('ignores a short number and does not mistake an email for a phone', () => {

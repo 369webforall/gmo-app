@@ -19,6 +19,9 @@ export function LeadChatWidget({ whatsappUrl }: { whatsappUrl: string }) {
   const [accepted, setAccepted] = useState(false);
   const [started, setStarted] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [showLeadForm, setShowLeadForm] = useState(false);
+  const [savingLead, setSavingLead] = useState(false);
+  const [leadSaved, setLeadSaved] = useState(false);
   const [input, setInput] = useState('');
   const [notice, setNotice] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,7 +34,8 @@ export function LeadChatWidget({ whatsappUrl }: { whatsappUrl: string }) {
       setAccepted(false);
     }
   });
-  const busy = starting || status === 'submitted' || status === 'streaming';
+  const busy =
+    starting || savingLead || status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -56,41 +60,85 @@ export function LeadChatWidget({ whatsappUrl }: { whatsappUrl: string }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open]);
 
-  async function send(text: string) {
-    if (busy || !text.trim()) return;
+  async function ensureSession() {
     if (!accepted) {
       setNotice('Please accept the chat privacy notice before sending.');
-      return;
+      return false;
     }
+    if (started) return true;
+    setStarting(true);
+    try {
+      const response = await fetch('/api/chat/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accepted: true })
+      });
+      if (!response.ok) {
+        setNotice('Chat is unavailable. Please use WhatsApp instead.');
+        return false;
+      }
+      setStarted(true);
+      return true;
+    } catch {
+      setNotice(
+        'Could not start chat. Please check your connection or use WhatsApp.'
+      );
+      return false;
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  async function send(text: string) {
+    if (busy || !text.trim()) return;
     setNotice('');
     clearError();
-    if (!started) {
-      setStarting(true);
-      try {
-        const response = await fetch('/api/chat/session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ accepted: true })
-        });
-        if (!response.ok) {
-          setNotice('Chat is unavailable. Please use WhatsApp instead.');
-          return;
-        }
-        setStarted(true);
-      } catch {
-        setNotice(
-          'Could not start chat. Please check your connection or use WhatsApp.'
-        );
-        return;
-      } finally {
-        setStarting(false);
-      }
-    }
+    if (!(await ensureSession())) return;
     setInput('');
     try {
       await sendMessage({ text: text.trim() });
     } catch {
       setNotice('Chat could not respond. Please retry or use WhatsApp.');
+    }
+  }
+
+  async function submitLead(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setNotice('');
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (!(await ensureSession())) return;
+    setSavingLead(true);
+    try {
+      const response = await fetch('/api/chat/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: String(data.get('name') || '').trim(),
+          email: String(data.get('email') || '').trim(),
+          phone: String(data.get('phone') || '').trim(),
+          companyOrBusiness: String(data.get('companyOrBusiness') || '').trim(),
+          interest: String(data.get('interest') || '').trim(),
+          consent: data.get('contactConsent') === 'on'
+        })
+      });
+      if (!response.ok) {
+        const result: { error?: string } = await response.json();
+        setNotice(
+          result.error || 'Could not save your details. Please try again.'
+        );
+        return;
+      }
+      form.reset();
+      setLeadSaved(true);
+      setShowLeadForm(false);
+    } catch {
+      setNotice(
+        'Could not save your details. Please check your connection and retry.'
+      );
+    } finally {
+      setSavingLead(false);
     }
   }
 
@@ -195,6 +243,81 @@ export function LeadChatWidget({ whatsappUrl }: { whatsappUrl: string }) {
                 {notice ||
                   'Chat could not respond. Please retry or use WhatsApp.'}
               </p>
+            )}
+            {leadSaved && (
+              <p role='status' className='mb-2 text-xs text-[#135858]'>
+                Your details were saved for our team to follow up.
+              </p>
+            )}
+            <button
+              type='button'
+              onClick={() => setShowLeadForm(!showLeadForm)}
+              className='mb-2 text-xs font-semibold text-[#135858] underline'
+            >
+              {showLeadForm ? 'Close contact form' : 'Request a follow-up'}
+            </button>
+            {showLeadForm && (
+              <form
+                onSubmit={submitLead}
+                className='mb-3 grid max-h-52 gap-2 overflow-y-auto text-xs'
+              >
+                <label>
+                  Name{' '}
+                  <input
+                    name='name'
+                    required
+                    maxLength={100}
+                    className='w-full rounded border p-2'
+                  />
+                </label>
+                <label>
+                  Email{' '}
+                  <input
+                    name='email'
+                    type='email'
+                    maxLength={254}
+                    className='w-full rounded border p-2'
+                  />
+                </label>
+                <label>
+                  Phone{' '}
+                  <input
+                    name='phone'
+                    type='tel'
+                    maxLength={30}
+                    className='w-full rounded border p-2'
+                  />
+                </label>
+                <p>Provide an email address or phone number.</p>
+                <label>
+                  Business name (optional){' '}
+                  <input
+                    name='companyOrBusiness'
+                    maxLength={150}
+                    className='w-full rounded border p-2'
+                  />
+                </label>
+                <label>
+                  How can we help?{' '}
+                  <textarea
+                    name='interest'
+                    required
+                    maxLength={200}
+                    className='w-full rounded border p-2'
+                  />
+                </label>
+                <label className='flex gap-2'>
+                  <input name='contactConsent' type='checkbox' required /> I
+                  agree that GrowMeOnline may contact me about this enquiry.
+                </label>
+                <button
+                  disabled={busy}
+                  type='submit'
+                  className='rounded bg-[#135858] p-2 text-white disabled:opacity-50'
+                >
+                  Send details
+                </button>
+              </form>
             )}
             <form
               onSubmit={(event) => {

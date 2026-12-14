@@ -2,6 +2,7 @@ import { createServer, type Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { Pool } from 'pg';
+import { ChromaClient } from 'chromadb';
 
 test.describe('synthetic chat', () => {
   test.skip(
@@ -9,6 +10,10 @@ test.describe('synthetic chat', () => {
     'Use the isolated chat Playwright configuration.'
   );
   let mock: Server;
+  let chroma: ChromaClient;
+  let collectionCreated = false;
+  let modelRequest = '';
+  const collectionName = process.env.CHAT_KNOWLEDGE_COLLECTION;
 
   test.beforeAll(async () => {
     mock = createServer((request, response) => {
@@ -17,6 +22,24 @@ test.describe('synthetic chat', () => {
         body += chunk.toString();
       });
       request.on('end', () => {
+        if (request.url === '/v1/embeddings') {
+          response.writeHead(200, { 'Content-Type': 'application/json' });
+          response.end(
+            JSON.stringify({
+              object: 'list',
+              data: [
+                {
+                  object: 'embedding',
+                  index: 0,
+                  embedding: Array(1536).fill(0.01)
+                }
+              ],
+              model: 'text-embedding-3-small',
+              usage: { prompt_tokens: 1, total_tokens: 1 }
+            })
+          );
+          return;
+        }
         if (body.includes('trigger synthetic outage')) {
           response.writeHead(503, { 'Content-Type': 'application/json' });
           response.end(
@@ -24,6 +47,7 @@ test.describe('synthetic chat', () => {
           );
           return;
         }
+        modelRequest = body;
         response.writeHead(200, { 'Content-Type': 'text/event-stream' });
         const events = [
           {
@@ -57,9 +81,38 @@ test.describe('synthetic chat', () => {
       mock.once('error', reject);
       mock.listen(31874, '127.0.0.1', resolve);
     });
+    const url = new URL(process.env.CHAT_TEST_CHROMA_URL || '');
+    if (!collectionName || !collectionName.startsWith('gmo-chat-test-')) {
+      throw new Error('A dedicated test collection is required.');
+    }
+    chroma = new ChromaClient({
+      host: url.hostname,
+      port: Number(url.port),
+      ssl: false
+    });
+    const collection = await chroma.createCollection({
+      name: collectionName,
+      embeddingFunction: null
+    });
+    collectionCreated = true;
+    await collection.add({
+      ids: ['synthetic-1', 'synthetic-2', 'synthetic-3', 'synthetic-4'],
+      documents: [
+        'Synthetic information one.',
+        'Synthetic information two.',
+        'Synthetic information three.',
+        'Synthetic information four.'
+      ],
+      embeddings: [0.01, 0.02, 0.03, 0.04].map((value) =>
+        Array(1536).fill(value)
+      ),
+      metadatas: Array.from({ length: 4 }, () => ({ source: '/' }))
+    });
   });
 
   test.afterAll(async () => {
+    if (collectionCreated && chroma && collectionName)
+      await chroma.deleteCollection({ name: collectionName });
     if (mock?.listening)
       await new Promise<void>((resolve, reject) =>
         mock.close((error) => (error ? reject(error) : resolve()))
@@ -78,9 +131,7 @@ test.describe('synthetic chat', () => {
     await expect(
       page.getByText('Enquiry intake is currently closed')
     ).toHaveCount(0);
-    await page
-      .getByRole('button', { name: 'Open GrowMeOnline chat' })
-      .click();
+    await page.getByRole('button', { name: 'Open GrowMeOnline chat' }).click();
     await expect(
       page.getByRole('region', { name: 'Chat with GrowMeOnline' })
     ).toBeVisible();
@@ -125,6 +176,7 @@ test.describe('synthetic chat', () => {
       await expect(
         page.getByText('Thanks! What services do you offer?')
       ).toBeVisible();
+      expect(modelRequest).toContain('Synthetic information four.');
       await page
         .getByLabel('Your message')
         .fill(`Please contact me at ${email}`);
@@ -153,7 +205,54 @@ test.describe('synthetic chat', () => {
         `SELECT "id" FROM "${schema}"."chat_lead_notification" WHERE "leadId" = $1`,
         [leads.rows[0].id]
       );
-      expect(notifications.rows).toHaveLength(1);
+      expect(notifications.rows).toHaveLength(0);
+    } finally {
+      await database.query(
+        `DELETE FROM "${schema}"."chat_lead" WHERE "email" = $1`,
+        [email]
+      );
+      await database.end();
+    }
+  });
+
+  test('stores a consented follow-up form in PostgreSQL', async ({ page }) => {
+    const email = `chat-form-${randomUUID()}@example.invalid`;
+    const url = process.env.CHAT_TEST_DATABASE_URL;
+    if (!url) throw new Error('Missing isolated test database URL.');
+    const schema = new URL(url).searchParams.get('schema');
+    if (!schema || !/^chat_test_[a-z0-9]+$/.test(schema))
+      throw new Error('Invalid test schema.');
+    const database = new Pool({ connectionString: url });
+    try {
+      await page.goto('/');
+      await page
+        .getByRole('button', { name: 'Open GrowMeOnline chat' })
+        .click();
+      await page.getByRole('checkbox', { name: /privacy notice/i }).check();
+      await page.getByRole('button', { name: 'Request a follow-up' }).click();
+      await page.getByLabel('Name', { exact: true }).fill('Synthetic visitor');
+      await page.getByLabel('Email', { exact: true }).fill(email);
+      await page
+        .getByLabel('Business name (optional)')
+        .fill('Synthetic business');
+      await page.getByLabel('How can we help?').fill('Website enquiry');
+      await page.getByRole('checkbox', { name: /may contact me/i }).check();
+      await page.getByRole('button', { name: 'Send details' }).click();
+      await expect(
+        page.getByText('Your details were saved for our team to follow up.')
+      ).toBeVisible();
+      const result = await database.query<{
+        name: string;
+        interest: string;
+        contactConsentAt: Date | null;
+      }>(
+        `SELECT "name", "interest", "contactConsentAt" FROM "${schema}"."chat_lead" WHERE "email" = $1`,
+        [email]
+      );
+      expect(result.rows).toHaveLength(1);
+      expect(result.rows[0].name).toBe('Synthetic visitor');
+      expect(result.rows[0].interest).toBe('Website enquiry');
+      expect(result.rows[0].contactConsentAt).not.toBeNull();
     } finally {
       await database.query(
         `DELETE FROM "${schema}"."chat_lead" WHERE "email" = $1`,

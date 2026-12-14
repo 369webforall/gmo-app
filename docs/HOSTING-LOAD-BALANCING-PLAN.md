@@ -155,8 +155,8 @@ including temporary rolling-update overlap:
    alternate requests between instances; check sign-in, server actions,
    privacy, lead capture, cross-instance invalidation, streaming, rate limits,
    health removal, recovery, graceful shutdown, and rollback/version overlap.
-   Test the five-minute maintenance schedule and webhook deduplication.
-4. Load-test representative app, build, database, image, and n8n workloads
+   Test the five-minute chat retention schedule and Chroma access.
+4. Load-test representative app, build, database, image, and Chroma workloads
    together; measure CPU, memory including build peaks, disk/IOPS, database
    connections, and 95th/99th percentile latency. Set limits and leave
    measured operating headroom; do not rely on the suggested RAM estimates.

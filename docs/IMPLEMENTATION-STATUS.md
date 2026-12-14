@@ -32,7 +32,7 @@ not yet approved or ready.
 
 ## Current safeguards and constraints
 
-- AI chat is disabled by default and cannot bypass closed pilot intake. A separate chat-lead schema and n8n notification queue have synthetic database and desktop/mobile browser coverage, including provider failure and closed-intake checks. Production use additionally requires privacy review, a working five-minute maintenance schedule, configured and tested OpenAI/n8n services, and separate launch approval. The scheduler is operationally responsible for deletion after three days of inactivity.
+- AI chat is disabled by default and cannot bypass closed pilot intake. Chat leads are stored in PostgreSQL, while Chroma indexes curated company information for OpenAI retrieval; n8n is not required. The contact form records consent and leads expire after five days of inactivity when maintenance runs. Online use still needs an accessible authenticated Chroma service, an operational five-minute maintenance schedule, privacy review, and deployment approval.
 - Public enquiry intake is closed by default and also requires five eligible suppliers per category/city.
 - The 1 December 2026 coverage report found `1/6` combinations ready: Plumbing/Pretoria has six eligible suppliers. Simulation suppliers are excluded; refresh with `npm run db:pilot-readiness` before any launch decision.
 - Supplier-specific requests are restricted to the selected supplier unless customer approval for an alternative is obtained.

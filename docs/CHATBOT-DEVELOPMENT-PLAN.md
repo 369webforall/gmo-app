@@ -1,5 +1,10 @@
 # Chatbot development and review plan
 
+> Historical plan: the n8n-based preview and three-day retention described
+> below have been superseded. The preview is not compatible with the current
+> chatbot. See [TECH-STACK.md](./TECH-STACK.md#ai-chat-disabled-by-default)
+> for current Chroma, PostgreSQL, five-day retention, and test instructions.
+
 This plan preserves the agreed work and next steps. It does not authorize
 production deployment, live intake, real customer testing, or enabling chat.
 

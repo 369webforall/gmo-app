@@ -31,7 +31,7 @@ async function ChatLeads({
       <header>
         <h1 className='text-2xl font-semibold'>Chat leads</h1>
         <p className='text-muted-foreground mt-1 text-sm'>
-          Unverified chat details, shown for up to three days after activity.{' '}
+          Unverified chat details, shown for up to five days after activity.{' '}
           {total} leads.
         </p>
       </header>
@@ -80,6 +80,12 @@ async function ChatLeads({
                 <p>Budget or scale: {lead.budgetOrScale}</p>
               )}
               {lead.summary && <p className='mt-2'>{lead.summary}</p>}
+              <p>
+                Follow-up consent:{' '}
+                {lead.contactConsentAt
+                  ? `confirmed ${lead.contactConsentAt.toISOString()}`
+                  : 'not confirmed through the contact form'}
+              </p>
               <p className='text-muted-foreground mt-2 text-xs'>
                 ID: {lead.id} · {lead.status} · {lead.createdAt.toISOString()}
               </p>

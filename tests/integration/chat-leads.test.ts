@@ -30,8 +30,6 @@ test(
       hashConversationToken,
       deleteExpiredChatLeads
     } = await import('../../src/server/chat-leads');
-    const { deliverChatNotifications } =
-      await import('../../src/server/chat-notifications');
     const token = randomBytes(32).toString('base64url');
     const hash = hashConversationToken(token);
     const acceptedAt = new Date('2026-01-01T00:00:00Z');
@@ -42,7 +40,13 @@ test(
           { email: 'synthetic@example.invalid' },
           acceptedAt
         ),
-        saveChatContact(token, { phone: '+27820000001' }, acceptedAt)
+        saveChatContact(
+          token,
+          { phone: '+27820000001' },
+          acceptedAt,
+          { name: 'Test visitor', interest: 'Website help' },
+          acceptedAt
+        )
       ]);
       assert.equal(first.id, second.id);
       assert.equal(
@@ -63,7 +67,12 @@ test(
         saved.privacyAcceptedAt.toISOString(),
         acceptedAt.toISOString()
       );
-      assert.equal(saved.notifications.length, 1);
+      assert.equal(saved.notifications.length, 0);
+      assert.equal(saved.name, 'Test visitor');
+      assert.equal(
+        saved.contactConsentAt?.toISOString(),
+        acceptedAt.toISOString()
+      );
       assert.equal(
         await updateChatLead(randomBytes(32).toString('base64url'), {
           name: 'Wrong visitor'
@@ -71,55 +80,18 @@ test(
         false
       );
 
-      const failingSend: typeof fetch = async () =>
-        new Response(null, { status: 503 });
-      await assert.rejects(
-        deliverChatNotifications(
-          'https://example.invalid/webhook',
-          'test-secret',
-          failingSend
-        ),
-        /queued for retry/
-      );
-      const pending = await prisma.chatLeadNotification.findUniqueOrThrow({
-        where: { leadId: saved.id }
-      });
-      assert.equal(pending.attempts, 1);
-      assert.equal(pending.deliveredAt, null);
-      await prisma.chatLeadNotification.update({
-        where: { id: pending.id },
-        data: { availableAt: new Date(0) }
-      });
-      let payload: unknown;
-      const successfulSend: typeof fetch = async (_input, init) => {
-        payload = JSON.parse(String(init?.body));
-        return new Response(null, { status: 204 });
-      };
-      assert.equal(
-        await deliverChatNotifications(
-          'https://example.invalid/webhook',
-          'test-secret',
-          successfulSend
-        ),
-        1
-      );
-      assert.deepEqual(payload, {
-        event: 'chat_lead.created',
-        eventId: pending.id,
-        leadId: saved.id
-      });
-      assert.equal(
-        await deliverChatNotifications(
-          'https://example.invalid/webhook',
-          'test-secret',
-          successfulSend
-        ),
-        0
-      );
-
       await prisma.chatLead.update({
         where: { id: saved.id },
-        data: { lastActivityAt: new Date('2000-01-01T00:00:00.000Z') }
+        data: { lastActivityAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) }
+      });
+      await deleteExpiredChatLeads();
+      assert.notEqual(
+        await prisma.chatLead.findUnique({ where: { id: saved.id } }),
+        null
+      );
+      await prisma.chatLead.update({
+        where: { id: saved.id },
+        data: { lastActivityAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000) }
       });
       await deleteExpiredChatLeads();
       assert.equal(

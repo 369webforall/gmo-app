@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 
 const databaseUrl = process.env.CHAT_TEST_DATABASE_URL;
 if (
@@ -14,6 +15,20 @@ if (
 }
 
 const closedPilot = process.env.CHAT_TEST_CLOSED === 'true';
+const chromaUrl = process.env.CHAT_TEST_CHROMA_URL;
+if (
+  !chromaUrl ||
+  new URL(chromaUrl).protocol !== 'http:' ||
+  !['localhost', '127.0.0.1'].includes(new URL(chromaUrl).hostname)
+) {
+  throw new Error('CHAT_TEST_CHROMA_URL must point to a local Chroma server.');
+}
+const existingCollection = process.env.CHAT_KNOWLEDGE_COLLECTION;
+const collection = existingCollection?.startsWith('gmo-chat-test-')
+  ? existingCollection
+  : `gmo-chat-test-${randomUUID()}`;
+process.env.CHAT_KNOWLEDGE_COLLECTION = collection;
+process.env.CHAT_TEST_CHROMA_URL = chromaUrl;
 process.env.CHAT_E2E_ENABLED = 'true';
 process.env.DATABASE_URL = databaseUrl;
 
@@ -43,8 +58,8 @@ export default defineConfig({
       GMO_PILOT_INTAKE_ENABLED: closedPilot ? 'false' : 'true',
       OPENAI_API_KEY: 'synthetic-only',
       OPENAI_BASE_URL: 'http://127.0.0.1:31874/v1',
-      CHAT_N8N_WEBHOOK_URL: 'https://example.invalid/webhook',
-      CHAT_N8N_WEBHOOK_SECRET: 'synthetic-only'
+      CHROMA_URL: chromaUrl,
+      CHAT_KNOWLEDGE_COLLECTION: collection
     }
   }
 });

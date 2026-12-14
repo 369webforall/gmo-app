@@ -1,8 +1,32 @@
 import { z } from 'zod';
 import { getPhoneLookupValues } from '@/features/enquiries/phone-normalization';
 
-export const CHAT_PRIVACY_NOTICE_VERSION = 'gmo-chat-v1';
-export const CHAT_LEAD_RETENTION_MS = 3 * 24 * 60 * 60 * 1000;
+export const CHAT_PRIVACY_NOTICE_VERSION = 'gmo-chat-v2';
+export const CHAT_LEAD_RETENTION_MS = 5 * 24 * 60 * 60 * 1000;
+
+export const chatLeadFormSchema = z
+  .object({
+    name: z.string().trim().min(1).max(100),
+    email: z.union([z.literal(''), z.email().max(254)]),
+    phone: z
+      .string()
+      .trim()
+      .max(30)
+      .refine(
+        (value) =>
+          !value ||
+          (/^[+\d ()-]+$/.test(value) &&
+            /^\d{9,15}$/.test(value.replace(/\D/g, ''))),
+        'Enter a valid phone number.'
+      ),
+    companyOrBusiness: z.string().trim().max(150),
+    interest: z.string().trim().min(1).max(200),
+    consent: z.literal(true)
+  })
+  .refine((value) => !!value.email || !!value.phone, {
+    message: 'Provide an email address or phone number.',
+    path: ['email']
+  });
 
 export const chatVisitorTypeSchema = z.enum([
   'BUSINESS_CLIENT',

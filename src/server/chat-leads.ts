@@ -14,7 +14,9 @@ export function hashConversationToken(token: string) {
 export async function saveChatContact(
   token: string,
   contact: { email?: string; phone?: string },
-  acceptedAt: Date
+  acceptedAt: Date,
+  details: z.infer<typeof chatLeadDetailsSchema> = {},
+  contactConsentAt?: Date
 ) {
   if (!contact.email && !contact.phone) {
     throw new Error('A chat lead must have an email address or phone number.');
@@ -37,12 +39,18 @@ export async function saveChatContact(
       create: {
         conversationHash,
         ...contact,
+        ...details,
+        ...(contactConsentAt ? { contactConsentAt } : {}),
         privacyNoticeVersion: CHAT_PRIVACY_NOTICE_VERSION,
         privacyAcceptedAt: acceptedAt,
-        lastActivityAt: now,
-        notifications: { create: {} }
+        lastActivityAt: now
       },
-      update: { ...contact, lastActivityAt: now },
+      update: {
+        ...contact,
+        ...details,
+        ...(contactConsentAt ? { contactConsentAt } : {}),
+        lastActivityAt: now
+      },
       select: { id: true }
     });
   });

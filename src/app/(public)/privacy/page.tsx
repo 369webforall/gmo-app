@@ -35,9 +35,9 @@ export default function PrivacyPage() {
           If you choose to use the AI chat, your messages are sent to OpenAI to
           generate responses. Please do not share sensitive information. Contact
           details and a summary may be saved for follow-up and are scheduled for
-          deletion after three days without chat activity. An internal
-          notification may send the lead ID, but not contact details, to our n8n
-          workflow. OpenAI processes information under its own terms.
+          deletion after five days without chat activity. If you request
+          follow-up, our team may use your details to contact you. OpenAI
+          processes information under its own terms.
         </p>
         <p className='mt-4 text-sm leading-7 text-[#62748e]'>
           Privacy questions or account data requests may be sent to{' '}

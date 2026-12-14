@@ -1,4 +1,5 @@
 import { isPilotIntakeEnabled } from '@/lib/pilot-readiness';
+import { getChromaUrl } from '@/server/chat-knowledge';
 
 export const CHAT_COOKIE_NAME = 'gmo_chat_session';
 
@@ -6,19 +7,17 @@ export function isChatEnabled() {
   if (process.env.GMO_CHAT_ENABLED !== 'true' || !isPilotIntakeEnabled()) {
     return false;
   }
-  let validWebhook = false;
+  let validChroma = false;
   try {
-    validWebhook =
-      !!process.env.CHAT_N8N_WEBHOOK_URL &&
-      new URL(process.env.CHAT_N8N_WEBHOOK_URL).protocol === 'https:';
+    getChromaUrl();
+    validChroma = true;
   } catch {
-    validWebhook = false;
+    validChroma = false;
   }
   const configured =
     !!process.env.OPENAI_API_KEY &&
-    !!process.env.CHAT_N8N_WEBHOOK_SECRET &&
     process.env.GMO_CHAT_MAINTENANCE_ENABLED === 'true' &&
-    validWebhook;
+    validChroma;
   if (!configured) {
     console.error(
       'Chat is enabled but its provider or maintenance configuration is incomplete.'

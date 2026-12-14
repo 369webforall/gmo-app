@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/.venv-chroma
+/.chroma
 /.pnp
 .pnp.*
 .yarn/*

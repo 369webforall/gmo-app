@@ -20,6 +20,7 @@ import { consumePublicSubmissionSlot } from '@/server/enquiry-rate-limit';
 import { ChatRequestTooLarge, readChatJson } from '@/server/chat-request';
 import { createLeadChatStream } from '@/server/chat-stream';
 import { createChatSession, verifyChatSession } from '@/server/chat-session';
+import { retrieveCompanyKnowledge } from '@/server/chat-knowledge';
 
 export const maxDuration = 30;
 
@@ -129,10 +130,12 @@ export async function POST(request: Request) {
       await touchChatLead(token);
     }
 
+    const knowledge = await retrieveCompanyKnowledge(last.content);
     const result = createLeadChatStream(
       openai('gpt-4o-mini'),
       messages,
-      (details) => updateChatLead(token, details)
+      (details) => updateChatLead(token, details),
+      knowledge
     );
     const response = createUIMessageStreamResponse({
       stream: toUIMessageStream({ stream: result.stream })

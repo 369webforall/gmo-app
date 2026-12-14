@@ -3419,6 +3419,39 @@ The v2.6 scope is implemented through repository-specific, dependency-ordered do
 
 These documents do not replace Sections 39-40. When they conflict, the master skill and subsequently approved ADRs govern. Keep the status document factual: distinguish code-complete, test-verified, policy-blocked, environment-blocked and production-ready states. Do not run against production data or activate providers as a shortcut to completion.
 
+# 44. Chatbot readiness phases for future review
+
+Review these phases before enabling the chatbot for real users, and revisit them after launch as needs change. This checklist records future work; it does not authorize deployment, live intake or use of real customer data for testing.
+
+Current design: PostgreSQL stores chat leads and consent; Chroma holds curated company knowledge used with OpenAI. n8n is not required. The current retention target is five days after the last chat activity, with deletion on the next successful maintenance run. See `docs/TECH-STACK.md` for current configuration and `docs/CHATBOT-DEVELOPMENT-PLAN.md` for historical context.
+
+## Phase 1 — Admin and lead workflow
+
+- [ ] With synthetic accounts and a disposable database, verify an authorized admin can view leads, their contact information and follow-up consent; verify anonymous and non-admin users cannot access them.
+- [ ] Test lead capture, invalid inputs, retries, duplicate prevention, conversation isolation and database/provider failures. A failed save must not be reported as successful.
+- [ ] Agree who reviews leads and how follow-up is handled. Do not send leads to suppliers or start automated contact without separate approved consent and workflow.
+
+## Phase 2 — Company knowledge and answer quality
+
+- [ ] Review and approve the company facts and FAQs; establish ownership and a process to update and re-index them.
+- [ ] Test common questions, paraphrases, unsupported questions and misleading or prompt-injection requests. Check that the chatbot uses approved information, does not invent claims and offers human contact when it does not know.
+- [ ] Recheck retrieval and answer quality as the knowledge base grows, including relevant failures and privacy exposure; record findings and improvements.
+
+## Phase 3 — Protected online preview
+
+- [ ] Choose and test an authenticated HTTPS Chroma service reachable from Vercel; do not expose the unauthenticated local server. Seed and verify the preview knowledge collection separately.
+- [ ] Configure a protected preview with separate test credentials and synthetic contacts. Verify streaming, lead persistence, admin access and provider failures end to end.
+- [ ] Configure and monitor a reliable, non-overlapping maintenance job at least every five minutes against the intended database. Confirm deletion after five days of inactivity on the next successful run, and alert on failures.
+- [ ] Review database migration and backup readiness before changing a hosted database. Note that the current chat gate also requires the public enquiry-intake flag; do not enable it without understanding its wider effect.
+
+## Phase 4 — Privacy, operations and launch review
+
+- [ ] Review the privacy notice, consent, OpenAI and Chroma processing arrangements, access controls, retention, backups, logs, abuse and cost limits.
+- [ ] Complete the existing pilot readiness and supplier coverage checks, confirm human follow-up ownership, and obtain an explicit owner decision before live use.
+- [ ] Record test results, open risks and decisions in `docs/IMPLEMENTATION-STATUS.md`. After launch, review answer quality, lead handling, incidents and costs, then prioritize improvements with owner approval.
+
+The older n8n and three-day retention instructions in the historical chatbot plan do not describe the current design. Do not treat successful local tests alone as proof of production readiness.
+
 
 ## Version history
 - **v2.6 — 26 November 2026:** Added mandatory end-to-end AI coding-agent execution contract; explicitly committed supplier registration, client registration, complete supplier business pages, admin onboarding/verification, media storage, SEO/discovery, account-linked enquiries, security acceptance criteria, feature completion matrix and durable implementation reporting. Added the repository-specific implementation plan/status requirement and clarified that committed account/profile work is not blocked on live pilot validation. Supersedes earlier deferral of supplier/customer self-service for this requested build scope.

@@ -28,6 +28,7 @@ export async function listAdminChatLeads(requestedPage: number) {
       budgetOrScale: true,
       summary: true,
       status: true,
+      contactConsentAt: true,
       createdAt: true
     }
   });
